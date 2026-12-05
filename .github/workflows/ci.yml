@@ -23,7 +23,10 @@ jobs:
       - name: Smoke test the published exe
         shell: pwsh
         run: |
+          # The app moves a corrupt settings file to *.broken-* only when it reads settings from the exe folder
+          Set-Content dist\MiniTimer.settings.json 'not json'
           $p = Start-Process -FilePath dist\MiniTimer.exe -WorkingDirectory dist -PassThru
           Start-Sleep 10
           if ($p.HasExited) { throw "MiniTimer.exe exited during startup with code $($p.ExitCode)" }
           Stop-Process -Id $p.Id -Force
+          if (-not (Get-ChildItem dist -Filter 'MiniTimer.settings.json.broken-*')) { throw 'MiniTimer.exe did not read settings from the exe folder' }

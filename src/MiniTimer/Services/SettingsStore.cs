@@ -24,7 +24,7 @@ public sealed class SettingsStore
     public SettingsStore(string? explicitPath = null)
     {
         if (explicitPath != null) { FilePath = explicitPath; return; }
-        var exeDir = AppContext.BaseDirectory;
+        var exeDir = Path.GetDirectoryName(Environment.ProcessPath) ?? AppContext.BaseDirectory;
         var exePath = Path.Combine(exeDir, "MiniTimer.settings.json");
         var dataDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MiniTimer");
         var dataPath = Path.Combine(dataDir, "settings.json");
