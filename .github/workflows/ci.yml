@@ -17,3 +17,13 @@ jobs:
         with:
           dotnet-version: 11.0.x
       - run: dotnet test MiniTimer.slnx
+      - name: Publish
+        run: ./publish.ps1
+        shell: pwsh
+      - name: Smoke test the published exe
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath dist\MiniTimer.exe -WorkingDirectory dist -PassThru
+          Start-Sleep 10
+          if ($p.HasExited) { throw "MiniTimer.exe exited during startup with code $($p.ExitCode)" }
+          Stop-Process -Id $p.Id -Force
