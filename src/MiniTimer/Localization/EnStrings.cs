@@ -23,6 +23,8 @@ public sealed class EnStrings : Strings
     public override string SpawnEnd => "Spawn window has ended";
     public override string CountUpPreAlert(string elapsed) => $"Almost {elapsed} elapsed";
     public override string CountUpEnd(string elapsed) => $"{elapsed} elapsed";
+    public override string UntilTimePreAlert(string time, string left) => $"{left} left until {time}";
+    public override string UntilTimeEnd(string time) => $"It's {time}";
     public override string AutoRepeatSuffix => " (auto repeat)";
 
     public override string ShowPanel => "Show panel";
@@ -36,6 +38,7 @@ public sealed class EnStrings : Strings
     public override string CountDownSummary(string duration) => $"Countdown {duration}";
     public override string SpawnSummary(string min, string max) => $"Spawn window {min}–{max}";
     public override string CountUpAlertSummary(string alertAt) => $"Count up (alert at {alertAt})";
+    public override string UntilTimeSummary(string time) => $"Until {time}";
     public override string ModeRepeat => " · repeat";
     public override string ModeStartKey(string key) => $" · start [{key}]";
     public override string ModeResetKey(string key) => $" · reset [{key}]";
@@ -55,6 +58,7 @@ public sealed class EnStrings : Strings
 
     public override string Pause => "Pause";
     public override string StartResume => "Start/Resume";
+    public override string Start => "Start";
     public override string Restart => "Restart";
     public override string RestartNow => "Restart (from now)";
     public override string RestartTip => "Restart (time again from now)";
@@ -91,6 +95,7 @@ public sealed class EnStrings : Strings
     public override string CountDown => "Countdown";
     public override string SpawnWindowMode => "Spawn window (min–max)";
     public override string CountUp => "Count up";
+    public override string UntilTimeMode => "Until time";
     public override string TimeInputHint => "Time format: \"90\" = 90 min, \"1:30\" = 1 min 30 s, \"1:30:00\" = 1 h 30 min. \"45s\" and \"2h\" also work.";
     public override string Duration => "Duration";
     public override string SpawnWindow => "Spawn window";
@@ -102,10 +107,13 @@ public sealed class EnStrings : Strings
     public override string CountUpAlert => "Alert at";
     public override string CountUpAlertTip => "Leave blank for no alert";
     public override string CountUpAlertHint => "(blank = no alert)";
+    public override string TargetTime => "Target time";
+    public override string TargetTimeHint => "24-hour clock, e.g. 22:30";
     public override string PreAlert => "Pre-alert";
     public override string PreAlertHintCountDown => "before the end (blank = none)";
     public override string PreAlertHintSpawn => "before the window opens (blank = none)";
     public override string PreAlertHintCountUp => "before the alert time (blank = none)";
+    public override string PreAlertHintUntilTime => "before the target time (blank = none)";
     public override string AutoRepeat => "Auto repeat (start the next cycle when one ends)";
     public override string Alerts => "Alerts";
     public override string Flash => "Flash";

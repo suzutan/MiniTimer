@@ -46,6 +46,8 @@ public abstract class Strings
     public abstract string SpawnEnd { get; }
     public abstract string CountUpPreAlert(string elapsed);
     public abstract string CountUpEnd(string elapsed);
+    public abstract string UntilTimePreAlert(string time, string left);
+    public abstract string UntilTimeEnd(string time);
     public abstract string AutoRepeatSuffix { get; }
 
     public abstract string ShowPanel { get; }
@@ -59,6 +61,7 @@ public abstract class Strings
     public abstract string CountDownSummary(string duration);
     public abstract string SpawnSummary(string min, string max);
     public abstract string CountUpAlertSummary(string alertAt);
+    public abstract string UntilTimeSummary(string time);
     public abstract string ModeRepeat { get; }
     public abstract string ModeStartKey(string key);
     public abstract string ModeResetKey(string key);
@@ -78,6 +81,7 @@ public abstract class Strings
 
     public abstract string Pause { get; }
     public abstract string StartResume { get; }
+    public abstract string Start { get; }
     public abstract string Restart { get; }
     public abstract string RestartNow { get; }
     public abstract string RestartTip { get; }
@@ -114,6 +118,7 @@ public abstract class Strings
     public abstract string CountDown { get; }
     public abstract string SpawnWindowMode { get; }
     public abstract string CountUp { get; }
+    public abstract string UntilTimeMode { get; }
     public abstract string TimeInputHint { get; }
     public abstract string Duration { get; }
     public abstract string SpawnWindow { get; }
@@ -125,10 +130,13 @@ public abstract class Strings
     public abstract string CountUpAlert { get; }
     public abstract string CountUpAlertTip { get; }
     public abstract string CountUpAlertHint { get; }
+    public abstract string TargetTime { get; }
+    public abstract string TargetTimeHint { get; }
     public abstract string PreAlert { get; }
     public abstract string PreAlertHintCountDown { get; }
     public abstract string PreAlertHintSpawn { get; }
     public abstract string PreAlertHintCountUp { get; }
+    public abstract string PreAlertHintUntilTime { get; }
     public abstract string AutoRepeat { get; }
     public abstract string Alerts { get; }
     public abstract string Flash { get; }

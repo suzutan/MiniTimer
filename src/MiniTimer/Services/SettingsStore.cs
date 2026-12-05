@@ -96,6 +96,8 @@ public sealed class SettingsStore
             if (p.State.Status == RunStatus.Running && p.State.AnchorUtc is null) TimerEngine.Reset(p.State);
             if (p.State.AnchorUtc is DateTime a && a.Kind != DateTimeKind.Utc)
                 p.State.AnchorUtc = DateTime.SpecifyKind(a, DateTimeKind.Utc);
+            if (p.State.TargetUtc is DateTime t && t.Kind != DateTimeKind.Utc)
+                p.State.TargetUtc = DateTime.SpecifyKind(t, DateTimeKind.Utc);
             if (!(p.Window.Width >= 40)) p.Window.Width = 190;
             if (!(p.Window.Height >= 24)) p.Window.Height = 70;
         }

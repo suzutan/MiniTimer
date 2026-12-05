@@ -149,16 +149,18 @@ public partial class TimerWindow : Window
             m.Items.Add(mi);
             return mi;
         }
-        var st = vm.Model.State.Status;
         var s = Loc.Instance.S;
-        Item(st == Core.RunStatus.Running ? s.Pause : s.StartResume, vm.TogglePause);
+        Item(vm.PlayTip, vm.TogglePause);
         Item(s.RestartNow, vm.Restart);
         Item(s.Reset, vm.Reset);
-        m.Items.Add(new Separator());
-        Item(s.AddMinute, () => vm.Adjust(60));
-        Item(s.AddTenSeconds, () => vm.Adjust(10));
-        Item(s.SubtractTenSeconds, () => vm.Adjust(-10));
-        Item(s.SubtractMinute, () => vm.Adjust(-60));
+        if (Core.TimerEngine.CanPauseOrAdjust(vm.Model.Spec.Mode))
+        {
+            m.Items.Add(new Separator());
+            Item(s.AddMinute, () => vm.Adjust(60));
+            Item(s.AddTenSeconds, () => vm.Adjust(10));
+            Item(s.SubtractTenSeconds, () => vm.Adjust(-10));
+            Item(s.SubtractMinute, () => vm.Adjust(-60));
+        }
         m.Items.Add(new Separator());
         Item(s.SettingsMenu, () => app.EditProfile(vm));
         Item(s.Duplicate, () => app.DuplicateProfile(vm));

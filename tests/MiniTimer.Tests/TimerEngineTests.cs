@@ -11,16 +11,17 @@ namespace MiniTimer.Tests;
 public class TimerEngineTests
 {
     static readonly DateTime T0 = new(2026, 11, 7, 12, 0, 0, DateTimeKind.Utc);
+    static readonly TimeZoneInfo Zone = TimeZoneInfo.Utc;
 
     static TimerEvent Eval(TimerSpec s, TimerState st, double atSec, out TimerSnapshot snap, bool silent = false)
-        => TimerEngine.Evaluate(s, st, T0.AddSeconds(atSec), silent, out snap);
+        => TimerEngine.Evaluate(s, st, T0.AddSeconds(atSec), Zone, silent, out snap);
 
     [Fact]
     public void Countdown_PreAlert_then_End_once()
     {
         var s = new TimerSpec { Mode = TimerMode.CountDown, DurationSec = 600, PreAlertSec = 60 };
         var st = new TimerState();
-        TimerEngine.Start(st, T0);
+        TimerEngine.Start(s, st, T0, Zone);
 
         Assert.Equal(TimerEvent.None, Eval(s, st, 100, out var snap));
         Assert.Equal(TimerPhase.Counting, snap.Phase);
@@ -42,7 +43,7 @@ public class TimerEngineTests
     {
         var s = new TimerSpec { Mode = TimerMode.CountDown, DurationSec = 60, PreAlertSec = 0 };
         var st = new TimerState();
-        TimerEngine.Start(st, T0);
+        TimerEngine.Start(s, st, T0, Zone);
         Eval(s, st, 0.1, out var snap);
         Assert.Equal(60, snap.DisplaySec);
         Eval(s, st, 59.5, out snap);
@@ -54,7 +55,7 @@ public class TimerEngineTests
     {
         var s = new TimerSpec { Mode = TimerMode.CountDown, DurationSec = 600, PreAlertSec = 60 };
         var st = new TimerState();
-        TimerEngine.Start(st, T0);
+        TimerEngine.Start(s, st, T0, Zone);
         Assert.Equal(TimerEvent.None, Eval(s, st, 3600, out var snap, silent: true));
         Assert.Equal(TimerPhase.Overdue, snap.Phase);
         Assert.True(st.FiredPre && st.FiredEnd);
@@ -66,7 +67,7 @@ public class TimerEngineTests
     {
         var s = new TimerSpec { Mode = TimerMode.CountDown, DurationSec = 600, PreAlertSec = 60, AutoRepeat = true };
         var st = new TimerState();
-        TimerEngine.Start(st, T0);
+        TimerEngine.Start(s, st, T0, Zone);
         Assert.Equal(TimerEvent.None, Eval(s, st, 3.5 * 600, out var snap, silent: true));
         Assert.Equal(3, snap.Cycles);
         Assert.Equal(300, snap.ElapsedSec, 3);
@@ -83,7 +84,7 @@ public class TimerEngineTests
     {
         var s = new TimerSpec { Mode = TimerMode.CountDown, DurationSec = 60, PreAlertSec = 10, AutoRepeat = true };
         var st = new TimerState();
-        TimerEngine.Start(st, T0);
+        TimerEngine.Start(s, st, T0, Zone);
         Eval(s, st, 1, out _);
         Assert.Equal(TimerEvent.End, Eval(s, st, 60 * 100 + 55, out var snap)); // スリープ復帰など
         Assert.Equal(100, snap.Cycles);
@@ -95,7 +96,7 @@ public class TimerEngineTests
     {
         var s = new TimerSpec { Mode = TimerMode.SpawnWindow, MinSec = 1800, MaxSec = 2700, PreAlertSec = 60 };
         var st = new TimerState();
-        TimerEngine.Start(st, T0);
+        TimerEngine.Start(s, st, T0, Zone);
         Assert.Equal(TimerEvent.None, Eval(s, st, 100, out var snap));
         Assert.Equal(TimerPhase.Counting, snap.Phase);
         Assert.Equal(1700, snap.DisplaySec);
@@ -112,7 +113,7 @@ public class TimerEngineTests
     {
         var s = new TimerSpec { Mode = TimerMode.SpawnWindow, MinSec = 1800, MaxSec = 2700, PreAlertSec = 60 };
         var st = new TimerState();
-        TimerEngine.Start(st, T0);
+        TimerEngine.Start(s, st, T0, Zone);
         Eval(s, st, 600, out _); // アプリ終了前
         Assert.Equal(TimerEvent.None, Eval(s, st, 5000, out var snap, silent: true)); // 再起動
         Assert.Equal(TimerPhase.Overdue, snap.Phase);
@@ -125,7 +126,7 @@ public class TimerEngineTests
     {
         var s = new TimerSpec { Mode = TimerMode.SpawnWindow, MinSec = 1800, MaxSec = 2700, PreAlertSec = 60 };
         var st = new TimerState();
-        TimerEngine.Start(st, T0);
+        TimerEngine.Start(s, st, T0, Zone);
         Eval(s, st, 2000, out var snap, silent: true);
         Assert.Equal(TimerPhase.WindowOpen, snap.Phase);
         Assert.Equal(TimerEvent.None, Eval(s, st, 2001, out _));
@@ -137,12 +138,12 @@ public class TimerEngineTests
     {
         var s = new TimerSpec { Mode = TimerMode.CountUp };
         var st = new TimerState();
-        TimerEngine.Start(st, T0);
-        TimerEngine.Pause(st, T0.AddSeconds(100));
+        TimerEngine.Start(s, st, T0, Zone);
+        TimerEngine.Pause(s, st, T0.AddSeconds(100));
         Eval(s, st, 500, out var snap);
         Assert.Equal(RunStatus.Paused, snap.Status);
         Assert.Equal(100, snap.DisplaySec);
-        TimerEngine.Start(st, T0.AddSeconds(1000));
+        TimerEngine.Start(s, st, T0.AddSeconds(1000), Zone);
         Eval(s, st, 1050, out snap);
         Assert.Equal(150, snap.DisplaySec);
     }
@@ -152,7 +153,7 @@ public class TimerEngineTests
     {
         var s = new TimerSpec { Mode = TimerMode.CountDown, DurationSec = 600, PreAlertSec = 60 };
         var st = new TimerState();
-        TimerEngine.Start(st, T0);
+        TimerEngine.Start(s, st, T0, Zone);
         Assert.Equal(TimerEvent.End, Eval(s, st, 600, out _));
         TimerEngine.Adjust(s, st, T0.AddSeconds(600), -120); // 経過480秒相当
         Assert.False(st.FiredEnd);
@@ -165,7 +166,7 @@ public class TimerEngineTests
     {
         var s = new TimerSpec { Mode = TimerMode.CountUp };
         var st = new TimerState();
-        TimerEngine.Start(st, T0);
+        TimerEngine.Start(s, st, T0, Zone);
         TimerEngine.Adjust(s, st, T0.AddSeconds(10), 60);
         Eval(s, st, 10, out var snap);
         Assert.Equal(70, snap.DisplaySec);
@@ -176,7 +177,7 @@ public class TimerEngineTests
     {
         var s = new TimerSpec { Mode = TimerMode.CountUp, CountUpAlertSec = 300, PreAlertSec = 30 };
         var st = new TimerState();
-        TimerEngine.Start(st, T0);
+        TimerEngine.Start(s, st, T0, Zone);
         Assert.Equal(TimerEvent.PreAlert, Eval(s, st, 270, out _));
         Assert.Equal(TimerEvent.End, Eval(s, st, 300, out var snap));
         Assert.Equal(TimerPhase.Overdue, snap.Phase);
@@ -189,7 +190,7 @@ public class TimerEngineTests
     {
         var s = new TimerSpec { Mode = TimerMode.CountUp, CountUpAlertSec = 0, PreAlertSec = 60 };
         var st = new TimerState();
-        TimerEngine.Start(st, T0);
+        TimerEngine.Start(s, st, T0, Zone);
         Assert.Equal(TimerEvent.None, Eval(s, st, 99999, out var snap));
         Assert.Equal(TimerPhase.Counting, snap.Phase);
     }
@@ -208,10 +209,10 @@ public class TimerEngineTests
     {
         var s = new TimerSpec { Mode = TimerMode.CountDown, DurationSec = 60, PreAlertSec = 0 };
         var st = new TimerState();
-        TimerEngine.Start(st, T0);
+        TimerEngine.Start(s, st, T0, Zone);
         Assert.Equal(TimerEvent.End, Eval(s, st, 70, out _));
         s.DurationSec = 120;
-        TimerEngine.Resync(s, st, T0.AddSeconds(70));
+        TimerEngine.Resync(s, st, T0.AddSeconds(70), Zone);
         Assert.False(st.FiredEnd);
         Assert.Equal(TimerEvent.End, Eval(s, st, 120, out _));
     }
@@ -248,6 +249,38 @@ public class TimeTextTests
     [InlineData("1:2:3:4")]
     [InlineData("-5")]
     public void Rejects(string text) => Assert.False(TimeText.TryParse(text, out _));
+
+    [Theory]
+    [InlineData("22:30", 22 * 3600 + 30 * 60)]
+    [InlineData("7:05", 7 * 3600 + 5 * 60)]
+    [InlineData("22:30:15", 22 * 3600 + 30 * 60 + 15)]
+    [InlineData("0:00", 0)]
+    [InlineData("23:59:59", 86399)]
+    [InlineData("２２：３０", 22 * 3600 + 30 * 60)]
+    public void Parses_clock_time_as_seconds_since_midnight(string text, int expected)
+    {
+        Assert.True(TimeText.TryParseClock(text, out var s));
+        Assert.Equal(expected, s);
+    }
+
+    [Theory]
+    [InlineData("24:00")]
+    [InlineData("12:60")]
+    [InlineData("12:30:60")]
+    [InlineData("abc")]
+    [InlineData("22")]
+    [InlineData("")]
+    [InlineData("22:")]
+    [InlineData("1:2:3:4")]
+    [InlineData("-1:00")]
+    public void Rejects_invalid_clock_time(string text) => Assert.False(TimeText.TryParseClock(text, out _));
+
+    [Theory]
+    [InlineData(22 * 3600 + 30 * 60, "22:30")]
+    [InlineData(7 * 3600 + 5 * 60, "07:05")]
+    [InlineData(22 * 3600 + 30 * 60 + 15, "22:30:15")]
+    [InlineData(0, "00:00")]
+    public void Formats_clock_time(int sec, string expected) => Assert.Equal(expected, TimeText.ToClock(sec));
 }
 
 public class HotkeyTests
@@ -311,7 +344,7 @@ public class SettingsStoreTests
             var s = new AppSettings();
             var p = new Profile { Name = "ネームドA" };
             p.Spec.Mode = TimerMode.SpawnWindow;
-            TimerEngine.Start(p.State, new DateTime(2026, 11, 7, 3, 0, 0, DateTimeKind.Utc));
+            TimerEngine.Start(p.Spec, p.State, new DateTime(2026, 11, 7, 3, 0, 0, DateTimeKind.Utc), TimeZoneInfo.Utc);
             s.Profiles.Add(p);
             store.Save(s);
 

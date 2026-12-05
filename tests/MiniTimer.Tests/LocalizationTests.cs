@@ -32,6 +32,19 @@ public class LocalizationTests
     }
 
     [Theory]
+    [InlineData(Language.En, TimerEvent.PreAlert, false, "05:00 left until 22:30")]
+    [InlineData(Language.Ja, TimerEvent.PreAlert, false, "まもなく 22:30 です（あと 05:00）")]
+    [InlineData(Language.En, TimerEvent.End, false, "It's 22:30")]
+    [InlineData(Language.Ja, TimerEvent.End, false, "22:30 になりました")]
+    [InlineData(Language.En, TimerEvent.End, true, "It's 22:30 (auto repeat)")]
+    [InlineData(Language.Ja, TimerEvent.End, true, "22:30 になりました（自動リピート）")]
+    public void Until_time_alerts_name_the_target_time(Language language, TimerEvent ev, bool repeat, string expected)
+    {
+        var p = new Profile { Spec = { Mode = TimerMode.UntilTime, TargetTimeSec = 22 * 3600 + 30 * 60, PreAlertSec = 300, AutoRepeat = repeat } };
+        Assert.Equal(expected, AlertService.Message(Strings.For(language), p, ev));
+    }
+
+    [Theory]
     [InlineData(Language.En, "Timer 2")]
     [InlineData(Language.Ja, "タイマー2")]
     public void New_timer_name_skips_taken_names_in_the_same_language(Language language, string expected)

@@ -23,6 +23,8 @@ public sealed class JaStrings : Strings
     public override string SpawnEnd => "湧き幅が終了しました";
     public override string CountUpPreAlert(string elapsed) => $"まもなく {elapsed} 経過します";
     public override string CountUpEnd(string elapsed) => $"{elapsed} 経過しました";
+    public override string UntilTimePreAlert(string time, string left) => $"まもなく {time} です（あと {left}）";
+    public override string UntilTimeEnd(string time) => $"{time} になりました";
     public override string AutoRepeatSuffix => "（自動リピート）";
 
     public override string ShowPanel => "管理パネルを表示";
@@ -36,6 +38,7 @@ public sealed class JaStrings : Strings
     public override string CountDownSummary(string duration) => $"カウントダウン {duration}";
     public override string SpawnSummary(string min, string max) => $"湧き幅 {min}〜{max}";
     public override string CountUpAlertSummary(string alertAt) => $"カウントアップ（{alertAt}で通知）";
+    public override string UntilTimeSummary(string time) => $"{time}まで";
     public override string ModeRepeat => "・リピート";
     public override string ModeStartKey(string key) => $"・開始[{key}]";
     public override string ModeResetKey(string key) => $"・リセット[{key}]";
@@ -55,6 +58,7 @@ public sealed class JaStrings : Strings
 
     public override string Pause => "一時停止";
     public override string StartResume => "開始／再開";
+    public override string Start => "開始";
     public override string Restart => "再スタート";
     public override string RestartNow => "再スタート（今から）";
     public override string RestartTip => "再スタート（今から計測し直す）";
@@ -91,6 +95,7 @@ public sealed class JaStrings : Strings
     public override string CountDown => "カウントダウン";
     public override string SpawnWindowMode => "湧き幅（最小〜最大）";
     public override string CountUp => "カウントアップ";
+    public override string UntilTimeMode => "時刻まで";
     public override string TimeInputHint => "時間の入力: 「90」=90分、「1:30」=1分30秒、「1:30:00」=1時間30分、「45s」「2h」も可";
     public override string Duration => "時間";
     public override string SpawnWindow => "湧き幅";
@@ -102,10 +107,13 @@ public sealed class JaStrings : Strings
     public override string CountUpAlert => "通知する経過";
     public override string CountUpAlertTip => "空欄なら通知なし";
     public override string CountUpAlertHint => "（空欄=通知なし）";
+    public override string TargetTime => "時刻";
+    public override string TargetTimeHint => "24時間表記（例 22:30）";
     public override string PreAlert => "事前通知";
     public override string PreAlertHintCountDown => "終了前に知らせる（空欄=なし）";
     public override string PreAlertHintSpawn => "湧き幅に入る前に知らせる（空欄=なし）";
     public override string PreAlertHintCountUp => "通知する経過の前に知らせる（空欄=なし）";
+    public override string PreAlertHintUntilTime => "時刻の前に知らせる（空欄=なし）";
     public override string AutoRepeat => "自動リピート（終わったら自動で次の周期を開始）";
     public override string Alerts => "通知";
     public override string Flash => "点滅";

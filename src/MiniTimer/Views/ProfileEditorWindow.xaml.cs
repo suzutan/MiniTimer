@@ -32,10 +32,12 @@ public partial class ProfileEditorWindow : Window
         ModeCountDown.IsChecked = s.Mode == TimerMode.CountDown;
         ModeSpawn.IsChecked = s.Mode == TimerMode.SpawnWindow;
         ModeCountUp.IsChecked = s.Mode == TimerMode.CountUp;
+        ModeUntilTime.IsChecked = s.Mode == TimerMode.UntilTime;
         DurationBox.Text = TimeText.ToInput(s.DurationSec);
         MinBox.Text = TimeText.ToInput(s.MinSec);
         MaxBox.Text = TimeText.ToInput(s.MaxSec);
         CountUpAlertBox.Text = s.CountUpAlertSec > 0 ? TimeText.ToInput(s.CountUpAlertSec) : "";
+        TargetTimeBox.Text = TimeText.ToClock(s.TargetTimeSec);
         PreAlertBox.Text = s.PreAlertSec > 0 ? TimeText.ToInput(s.PreAlertSec) : "";
         RepeatCheck.IsChecked = s.AutoRepeat;
 
@@ -94,7 +96,8 @@ public partial class ProfileEditorWindow : Window
 
     TimerMode SelectedMode =>
         ModeSpawn.IsChecked == true ? TimerMode.SpawnWindow :
-        ModeCountUp.IsChecked == true ? TimerMode.CountUp : TimerMode.CountDown;
+        ModeCountUp.IsChecked == true ? TimerMode.CountUp :
+        ModeUntilTime.IsChecked == true ? TimerMode.UntilTime : TimerMode.CountDown;
 
     void Mode_Changed(object sender, RoutedEventArgs e) => UpdateModeRows();
 
@@ -105,11 +108,13 @@ public partial class ProfileEditorWindow : Window
         DurationRow.Visibility = m == TimerMode.CountDown ? Visibility.Visible : Visibility.Collapsed;
         SpawnRow.Visibility = m == TimerMode.SpawnWindow ? Visibility.Visible : Visibility.Collapsed;
         CountUpRow.Visibility = m == TimerMode.CountUp ? Visibility.Visible : Visibility.Collapsed;
+        UntilTimeRow.Visibility = m == TimerMode.UntilTime ? Visibility.Visible : Visibility.Collapsed;
         var text = Loc.Instance.S;
         PreAlertHint.Text = m switch
         {
             TimerMode.SpawnWindow => text.PreAlertHintSpawn,
             TimerMode.CountUp => text.PreAlertHintCountUp,
+            TimerMode.UntilTime => text.PreAlertHintUntilTime,
             _ => text.PreAlertHintCountDown,
         };
     }
@@ -139,7 +144,11 @@ public partial class ProfileEditorWindow : Window
     {
         sec = 0;
         if (allowEmpty && string.IsNullOrWhiteSpace(box.Text)) return true;
-        if (TimeText.TryParse(box.Text, out sec)) return true;
+        return TimeText.TryParse(box.Text, out sec) || Invalid(box, label);
+    }
+
+    bool Invalid(TextBox box, string label)
+    {
         ErrorText.Text = Loc.Instance.S.InvalidFormat(label);
         box.Focus();
         return false;
@@ -154,7 +163,7 @@ public partial class ProfileEditorWindow : Window
 
         var mode = SelectedMode;
         var s = profile.Spec;
-        int dur = s.DurationSec, min = s.MinSec, max = s.MaxSec, cu = s.CountUpAlertSec;
+        int dur = s.DurationSec, min = s.MinSec, max = s.MaxSec, cu = s.CountUpAlertSec, target = s.TargetTimeSec;
         if (mode == TimerMode.CountDown)
         {
             if (!ParseTime(DurationBox, text.Duration, false, out dur)) return;
@@ -166,6 +175,10 @@ public partial class ProfileEditorWindow : Window
             if (!ParseTime(MaxBox, text.SpawnMax, false, out max)) return;
             if (max <= 0 || max < min) { ErrorText.Text = text.SpawnRangeInvalid; return; }
         }
+        else if (mode == TimerMode.UntilTime)
+        {
+            if (!TimeText.TryParseClock(TargetTimeBox.Text, out target)) { Invalid(TargetTimeBox, text.TargetTime); return; }
+        }
         else
         {
             if (!ParseTime(CountUpAlertBox, text.CountUpAlert, true, out cu)) return;
@@ -173,15 +186,22 @@ public partial class ProfileEditorWindow : Window
         if (!ParseTime(PreAlertBox, text.PreAlert, true, out var pre)) return;
 
         bool modeChanged = s.Mode != mode;
+        bool targetChanged = s.TargetTimeSec != target;
         s.Mode = mode;
         s.DurationSec = dur;
         s.MinSec = min;
         s.MaxSec = max;
         s.CountUpAlertSec = cu;
+        s.TargetTimeSec = target;
         s.PreAlertSec = pre;
         s.AutoRepeat = RepeatCheck.IsChecked == true;
+        var now = DateTime.UtcNow;
         if (modeChanged) TimerEngine.Reset(profile.State);
-        else TimerEngine.Resync(s, profile.State, DateTime.UtcNow);
+        else
+        {
+            if (targetChanged) TimerEngine.Retarget(s, profile.State, now, TimeZoneInfo.Local);
+            TimerEngine.Resync(s, profile.State, now, TimeZoneInfo.Local);
+        }
 
         profile.Name = name;
         var a = profile.Alert;

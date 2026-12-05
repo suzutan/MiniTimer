@@ -34,6 +34,8 @@ public sealed class AlertService
             (TimerMode.SpawnWindow, TimerEvent.PreAlert) => text.SpawnPreAlert(pre),
             (TimerMode.SpawnWindow, TimerEvent.WindowOpen) => text.SpawnOpen,
             (TimerMode.SpawnWindow, _) => text.SpawnEnd,
+            (TimerMode.UntilTime, TimerEvent.PreAlert) => text.UntilTimePreAlert(TimeText.ToClock(s.TargetTimeSec), pre),
+            (TimerMode.UntilTime, _) => text.UntilTimeEnd(TimeText.ToClock(s.TargetTimeSec)),
             (TimerMode.CountUp, TimerEvent.PreAlert) => text.CountUpPreAlert(TimerEngine.Format(s.CountUpAlertSec)),
             _ => text.CountUpEnd(TimerEngine.Format(s.CountUpAlertSec)),
         };

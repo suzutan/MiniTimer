@@ -46,6 +46,7 @@ public sealed class ProfileViewModel : INotifyPropertyChanged
             {
                 TimerMode.CountDown => text.CountDownSummary(TimerEngine.Format(s.DurationSec)),
                 TimerMode.SpawnWindow => text.SpawnSummary(TimerEngine.Format(s.MinSec), TimerEngine.Format(s.MaxSec)),
+                TimerMode.UntilTime => text.UntilTimeSummary(TimeText.ToClock(s.TargetTimeSec)),
                 _ => s.CountUpAlertSec > 0 ? text.CountUpAlertSummary(TimerEngine.Format(s.CountUpAlertSec)) : text.CountUp,
             };
             if (s.AutoRepeat) t += text.ModeRepeat;
@@ -90,8 +91,10 @@ public sealed class ProfileViewModel : INotifyPropertyChanged
 
     public bool ShowName => Model.Window.ShowName;
 
-    public string PlayGlyph => Model.State.Status == RunStatus.Running ? "⏸" : "▶";
-    public string PlayTip => Model.State.Status == RunStatus.Running ? Loc.Instance.S.Pause : Loc.Instance.S.StartResume;
+    bool CanPause => TimerEngine.CanPauseOrAdjust(Model.Spec.Mode);
+    bool Pausable => Model.State.Status == RunStatus.Running && CanPause;
+    public string PlayGlyph => Pausable ? "⏸" : "▶";
+    public string PlayTip => Pausable ? Loc.Instance.S.Pause : CanPause ? Loc.Instance.S.StartResume : Loc.Instance.S.Start;
 
     string hotkeyError = "";
     public string HotkeyError { get => hotkeyError; set => Set(ref hotkeyError, value); }
@@ -107,7 +110,7 @@ public sealed class ProfileViewModel : INotifyPropertyChanged
     // ---- 更新 ----
     public void Tick(DateTime nowUtc, bool silent = false)
     {
-        var ev = TimerEngine.Evaluate(Model.Spec, Model.State, nowUtc, silent, out snap);
+        var ev = TimerEngine.Evaluate(Model.Spec, Model.State, nowUtc, TimeZoneInfo.Local, silent, out snap);
         if (ev != TimerEvent.None)
         {
             if (Model.Alert.Flash) flashUntil = nowUtc.AddSeconds(ev == TimerEvent.PreAlert ? 4 : 10);
@@ -126,10 +129,10 @@ public sealed class ProfileViewModel : INotifyPropertyChanged
         string sub = snap.Phase switch
         {
             TimerPhase.Idle => text.PhaseIdle,
-            TimerPhase.Counting => mode switch { TimerMode.CountDown => text.PhaseRemaining, TimerMode.SpawnWindow => text.PhaseUntilSpawn, _ => text.PhaseElapsed },
+            TimerPhase.Counting => mode switch { TimerMode.CountDown or TimerMode.UntilTime => text.PhaseRemaining, TimerMode.SpawnWindow => text.PhaseUntilSpawn, _ => text.PhaseElapsed },
             TimerPhase.PreAlert => mode == TimerMode.SpawnWindow ? text.PhaseSpawnSoon : text.PhaseSoon,
             TimerPhase.WindowOpen => text.PhaseSpawning,
-            TimerPhase.Overdue => mode switch { TimerMode.CountDown => text.PhaseOverdue, TimerMode.SpawnWindow => text.PhaseSpawnEnded, _ => text.PhaseReached },
+            TimerPhase.Overdue => mode switch { TimerMode.CountDown or TimerMode.UntilTime => text.PhaseOverdue, TimerMode.SpawnWindow => text.PhaseSpawnEnded, _ => text.PhaseReached },
             _ => "",
         };
         if (snap.Status == RunStatus.Paused) sub = text.Paused(sub);
@@ -146,7 +149,7 @@ public sealed class ProfileViewModel : INotifyPropertyChanged
         TimeBrush = phaseBrush ?? ForegroundBrush;
         StateBrush = phaseBrush ?? (snap.Phase == TimerPhase.Idle ? PanelIdleBrush : PanelTextBrush);
         Progress = snap.Progress;
-        ShowProgress = snap.Phase != TimerPhase.Idle && TimerEngine.PeriodSec(Model.Spec) > 0;
+        ShowProgress = snap.Phase != TimerPhase.Idle && TimerEngine.PeriodSec(Model.Spec, Model.State) > 0;
 
         if (nowUtc < flashUntil)
             FlashOpacity = (nowUtc.Ticks / TimeSpan.TicksPerMillisecond / 350) % 2 == 0 ? 0.55 : 0.0;
@@ -209,20 +212,20 @@ public sealed class ProfileViewModel : INotifyPropertyChanged
     public void Click()
     {
         if (Model.State.Status == RunStatus.Running) { flashUntil = DateTime.MinValue; return; }
-        TimerEngine.Start(Model.State, DateTime.UtcNow);
+        TimerEngine.Start(Model.Spec, Model.State, DateTime.UtcNow, TimeZoneInfo.Local);
         After();
     }
 
     public void StartOrRestart()
     {
         var now = DateTime.UtcNow;
-        if (Model.State.Status == RunStatus.Running) TimerEngine.Restart(Model.State, now);
-        else TimerEngine.Start(Model.State, now);
+        if (Model.State.Status == RunStatus.Running) TimerEngine.Restart(Model.Spec, Model.State, now, TimeZoneInfo.Local);
+        else TimerEngine.Start(Model.Spec, Model.State, now, TimeZoneInfo.Local);
         After();
     }
 
-    public void Restart() { TimerEngine.Restart(Model.State, DateTime.UtcNow); After(); }
-    public void TogglePause() { TimerEngine.TogglePause(Model.State, DateTime.UtcNow); After(); }
+    public void Restart() { TimerEngine.Restart(Model.Spec, Model.State, DateTime.UtcNow, TimeZoneInfo.Local); After(); }
+    public void TogglePause() { TimerEngine.TogglePause(Model.Spec, Model.State, DateTime.UtcNow, TimeZoneInfo.Local); After(); }
     public void Reset() { TimerEngine.Reset(Model.State); After(); }
     public void Adjust(double sec) { TimerEngine.Adjust(Model.Spec, Model.State, DateTime.UtcNow, sec); After(); }
 
