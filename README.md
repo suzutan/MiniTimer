@@ -29,6 +29,10 @@ The UI is in English by default. To switch to Japanese, click **English ▾** at
 
 - Windows 10 or 11 (x64)
 
+## Download
+
+Download `MiniTimer.exe` from the [latest release](https://github.com/suzutan/MiniTimer/releases/latest) and run it. It does not need the .NET runtime. Each release also has `MiniTimer.exe.sha256` to check the file.
+
 ## Build
 
 Install the .NET 11 SDK. To build and run the tests, run:
@@ -37,11 +41,24 @@ Install the .NET 11 SDK. To build and run the tests, run:
 dotnet test MiniTimer.slnx
 ```
 
-To build a single exe that runs without the .NET runtime, run `publish.ps1`. It writes `dist\MiniTimer.exe`.
+To build a single exe that runs without the .NET runtime, run `publish.ps1`. It writes `dist\MiniTimer.exe`. `-Version 1.2.3` sets the version of the exe.
 
 ```powershell
 ./publish.ps1
 ```
+
+## Releases
+
+Each push to `main` that passes CI creates a release if it has a releasable commit. The version follows SemVer. The [Conventional Commits](https://www.conventionalcommits.org/) prefixes since the previous tag decide it:
+
+| Commit | Version change |
+| --- | --- |
+| `feat!:` or a `BREAKING CHANGE:` footer | major |
+| `feat:` | minor |
+| `fix:` or `perf:` | patch |
+| Other prefixes, such as `chore:`, `docs:`, `ci:` | no release |
+
+PRs are squash-merged, so the PR title is the commit that counts.
 
 ## Settings file
 

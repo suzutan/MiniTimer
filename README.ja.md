@@ -29,6 +29,10 @@ UIの既定は英語。日本語にするには、管理パネル下部の「Eng
 
 - Windows 10 / 11（x64）
 
+## ダウンロード
+
+[最新リリース](https://github.com/suzutan/MiniTimer/releases/latest)から`MiniTimer.exe`をダウンロードして実行する。.NETランタイムは不要。ファイルの確認用に`MiniTimer.exe.sha256`も添付している。
+
 ## ビルド
 
 .NET 11 SDKが必要。
@@ -37,11 +41,24 @@ UIの既定は英語。日本語にするには、管理パネル下部の「Eng
 dotnet test MiniTimer.slnx
 ```
 
-.NETランタイムなしで動く単一exeを作るには`publish.ps1`を実行する。`dist\MiniTimer.exe`が出力される。
+.NETランタイムなしで動く単一exeを作るには`publish.ps1`を実行する。`dist\MiniTimer.exe`が出力される。`-Version 1.2.3`でexeのバージョンを指定できる。
 
 ```powershell
 ./publish.ps1
 ```
+
+## リリース
+
+`main`へのpushでCIが通り、リリース対象のコミットが含まれていれば自動でリリースする。バージョンはSemVerで、前回のタグ以降の[Conventional Commits](https://www.conventionalcommits.org/ja/)のprefixから決める。
+
+| コミット | バージョンの変化 |
+| --- | --- |
+| `feat!:`または`BREAKING CHANGE:`フッター | major |
+| `feat:` | minor |
+| `fix:`または`perf:` | patch |
+| `chore:`、`docs:`、`ci:`などその他のprefix | リリースしない |
+
+PRはsquash mergeするため、PRタイトルが判定対象のコミットになる。
 
 ## 設定ファイル
 

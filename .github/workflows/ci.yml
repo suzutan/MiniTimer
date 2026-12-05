@@ -8,18 +8,37 @@ on:
 permissions:
   contents: read
 
+# Pushes to main run one at a time so two releases never pick the same tag
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   test:
     runs-on: windows-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      release: ${{ steps.version.outputs.release }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Compute the next version
+        id: version
+        shell: pwsh
+        run: ./.github/scripts/next-version.ps1
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: 11.0.x
       - run: dotnet test MiniTimer.slnx
       - name: Publish
-        run: ./publish.ps1
+        run: ./publish.ps1 -Version '${{ steps.version.outputs.version }}'
         shell: pwsh
+      - name: Check the exe version
+        shell: pwsh
+        run: |
+          $actual = (Get-Item dist\MiniTimer.exe).VersionInfo.ProductVersion
+          if (-not $actual.StartsWith('${{ steps.version.outputs.version }}')) { throw "MiniTimer.exe has version $actual" }
       - name: Smoke test the published exe
         shell: pwsh
         run: |
@@ -30,3 +49,32 @@ jobs:
           if ($p.HasExited) { throw "MiniTimer.exe exited during startup with code $($p.ExitCode)" }
           Stop-Process -Id $p.Id -Force
           if (-not (Get-ChildItem dist -Filter 'MiniTimer.settings.json.broken-*')) { throw 'MiniTimer.exe did not read settings from the exe folder' }
+      - uses: actions/upload-artifact@v7
+        with:
+          name: MiniTimer
+          path: dist/MiniTimer.exe
+          if-no-files-found: error
+
+  release:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.test.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: MiniTimer
+          path: dist
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ needs.test.outputs.version }}
+        run: |
+          cd dist
+          sha256sum MiniTimer.exe > MiniTimer.exe.sha256
+          gh release create "$TAG" MiniTimer.exe MiniTimer.exe.sha256 \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "$TAG" \
+            --generate-notes
