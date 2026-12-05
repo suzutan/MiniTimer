@@ -2,7 +2,10 @@ using System;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using MiniTimer.Localization;
+using MiniTimer.Models;
 using MiniTimer.Services;
 using MiniTimer.ViewModels;
 
@@ -110,5 +113,16 @@ public partial class ManagerWindow : Window
     {
         AutoStart.Set(AutoStartCheck.IsChecked == true);
         AutoStartCheck.IsChecked = AutoStart.IsEnabled();
+    }
+    void Language_Click(object sender, RoutedEventArgs e)
+    {
+        var menu = new ContextMenu { PlacementTarget = (Button)sender, Placement = PlacementMode.Top };
+        foreach (var language in Enum.GetValues<Language>())
+        {
+            var item = new MenuItem { Header = Strings.For(language).LanguageName, IsChecked = language == app.Settings.Language };
+            item.Click += (_, _) => app.SetLanguage(language);
+            menu.Items.Add(item);
+        }
+        menu.IsOpen = true;
     }
 }

@@ -4,6 +4,7 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using MiniTimer.Core;
+using MiniTimer.Localization;
 using MiniTimer.Models;
 
 namespace MiniTimer.Services;
@@ -47,9 +48,9 @@ public sealed class SettingsStore
         catch { return false; }
     }
 
-    public AppSettings Load(out string? note)
+    public AppSettings Load(out string? backupName)
     {
-        note = null;
+        backupName = null;
         AppSettings? s = null;
         if (File.Exists(FilePath))
         {
@@ -62,7 +63,7 @@ public sealed class SettingsStore
             {
                 var backup = FilePath + ".broken-" + DateTime.Now.ToString("yyyyMMddHHmmss");
                 try { File.Move(FilePath, backup, true); } catch { }
-                note = "設定ファイルを読み込めなかったため初期化しました。\nバックアップ: " + Path.GetFileName(backup);
+                backupName = Path.GetFileName(backup);
                 s = null;
             }
         }
@@ -73,13 +74,14 @@ public sealed class SettingsStore
 
     static void Sanitize(AppSettings s)
     {
+        if (!Enum.IsDefined(s.Language)) s.Language = Language.En;
         s.Profiles ??= new();
         s.Profiles.RemoveAll(p => p == null);
         s.LockToggleHotkey ??= "";
         s.ManagerHotkey ??= "";
         foreach (var p in s.Profiles)
         {
-            p.Name = string.IsNullOrWhiteSpace(p.Name) ? "タイマー" : p.Name;
+            p.Name = string.IsNullOrWhiteSpace(p.Name) ? Strings.For(s.Language).Timer : p.Name;
             p.Spec ??= new();
             p.State ??= new();
             p.Alert ??= new();

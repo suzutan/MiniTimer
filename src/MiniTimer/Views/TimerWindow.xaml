@@ -1,6 +1,7 @@
 <Window x:Class="MiniTimer.Views.TimerWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:MiniTimer.Localization"
         Title="MiniTimer"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         ResizeMode="CanResize" ShowInTaskbar="False" ShowActivated="False"
@@ -26,10 +27,10 @@
                         <StackPanel x:Name="HoverButtons" Orientation="Horizontal" HorizontalAlignment="Right"
                                     VerticalAlignment="Center" Visibility="Collapsed">
                             <Button Style="{StaticResource MiniButton}" Content="{Binding PlayGlyph}" Foreground="{Binding ForegroundBrush}" ToolTip="{Binding PlayTip}" Click="Play_Click"/>
-                            <Button Style="{StaticResource MiniButton}" Content="↺" Foreground="{Binding ForegroundBrush}" ToolTip="再スタート（今から計測し直す）" Click="Restart_Click"/>
-                            <Button Style="{StaticResource MiniButton}" Content="■" Foreground="{Binding ForegroundBrush}" ToolTip="リセット" Click="Reset_Click"/>
-                            <Button Style="{StaticResource MiniButton}" Content="⚙" Foreground="{Binding ForegroundBrush}" ToolTip="設定" Click="Settings_Click"/>
-                            <Button Style="{StaticResource MiniButton}" Content="–" Foreground="{Binding ForegroundBrush}" ToolTip="非表示（管理パネルのチェック／トレイから再表示）" Click="Hide_Click"/>
+                            <Button Style="{StaticResource MiniButton}" Content="↺" Foreground="{Binding ForegroundBrush}" ToolTip="{Binding S.RestartTip, Source={x:Static l:Loc.Instance}}" Click="Restart_Click"/>
+                            <Button Style="{StaticResource MiniButton}" Content="■" Foreground="{Binding ForegroundBrush}" ToolTip="{Binding S.Reset, Source={x:Static l:Loc.Instance}}" Click="Reset_Click"/>
+                            <Button Style="{StaticResource MiniButton}" Content="⚙" Foreground="{Binding ForegroundBrush}" ToolTip="{Binding S.Settings, Source={x:Static l:Loc.Instance}}" Click="Settings_Click"/>
+                            <Button Style="{StaticResource MiniButton}" Content="–" Foreground="{Binding ForegroundBrush}" ToolTip="{Binding S.HideTip, Source={x:Static l:Loc.Instance}}" Click="Hide_Click"/>
                         </StackPanel>
                     </Grid>
                     <TextBlock Text="{Binding Name}" Foreground="{Binding ForegroundBrush}" Opacity="0.85"

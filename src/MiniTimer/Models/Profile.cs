@@ -35,7 +35,7 @@ public sealed class WindowSettings
 public sealed class Profile
 {
     public Guid Id { get; set; } = Guid.NewGuid();
-    public string Name { get; set; } = "タイマー";
+    public string Name { get; set; } = "";
     public TimerSpec Spec { get; set; } = new();
     public TimerState State { get; set; } = new();
     public AlertSettings Alert { get; set; } = new();
@@ -44,9 +44,12 @@ public sealed class Profile
     public string HotkeyReset { get; set; } = "";
 }
 
+public enum Language { En, Ja }
+
 public sealed class AppSettings
 {
     public int Version { get; set; } = 1;
+    public Language Language { get; set; } = Language.En;
     public List<Profile> Profiles { get; set; } = new();
     public string LockToggleHotkey { get; set; } = "Ctrl+Alt+L";
     public string ManagerHotkey { get; set; } = "";

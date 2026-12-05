@@ -3,6 +3,7 @@ using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Windows.Media;
 using MiniTimer.Core;
+using MiniTimer.Localization;
 using MiniTimer.Models;
 using MiniTimer.Views;
 
@@ -40,16 +41,17 @@ public sealed class ProfileViewModel : INotifyPropertyChanged
         get
         {
             var s = Model.Spec;
+            var text = Loc.Instance.S;
             string t = s.Mode switch
             {
-                TimerMode.CountDown => $"カウントダウン {TimerEngine.Format(s.DurationSec)}",
-                TimerMode.SpawnWindow => $"湧き幅 {TimerEngine.Format(s.MinSec)}〜{TimerEngine.Format(s.MaxSec)}",
-                _ => s.CountUpAlertSec > 0 ? $"カウントアップ（{TimerEngine.Format(s.CountUpAlertSec)}で通知）" : "カウントアップ",
+                TimerMode.CountDown => text.CountDownSummary(TimerEngine.Format(s.DurationSec)),
+                TimerMode.SpawnWindow => text.SpawnSummary(TimerEngine.Format(s.MinSec), TimerEngine.Format(s.MaxSec)),
+                _ => s.CountUpAlertSec > 0 ? text.CountUpAlertSummary(TimerEngine.Format(s.CountUpAlertSec)) : text.CountUp,
             };
-            if (s.AutoRepeat) t += "・リピート";
-            if (!string.IsNullOrEmpty(Model.HotkeyStart)) t += $"・開始[{Model.HotkeyStart}]";
-            if (!string.IsNullOrEmpty(Model.HotkeyReset)) t += $"・リセット[{Model.HotkeyReset}]";
-            if (Model.Window.Locked) t += "・ロック中";
+            if (s.AutoRepeat) t += text.ModeRepeat;
+            if (!string.IsNullOrEmpty(Model.HotkeyStart)) t += text.ModeStartKey(Model.HotkeyStart);
+            if (!string.IsNullOrEmpty(Model.HotkeyReset)) t += text.ModeResetKey(Model.HotkeyReset);
+            if (Model.Window.Locked) t += text.ModeLocked;
             return t;
         }
     }
@@ -89,7 +91,7 @@ public sealed class ProfileViewModel : INotifyPropertyChanged
     public bool ShowName => Model.Window.ShowName;
 
     public string PlayGlyph => Model.State.Status == RunStatus.Running ? "⏸" : "▶";
-    public string PlayTip => Model.State.Status == RunStatus.Running ? "一時停止" : "開始／再開";
+    public string PlayTip => Model.State.Status == RunStatus.Running ? Loc.Instance.S.Pause : Loc.Instance.S.StartResume;
 
     string hotkeyError = "";
     public string HotkeyError { get => hotkeyError; set => Set(ref hotkeyError, value); }
@@ -120,16 +122,17 @@ public sealed class ProfileViewModel : INotifyPropertyChanged
         DisplayText = (snap.Overdue ? "+" : "") + TimerEngine.Format(snap.DisplaySec);
 
         var mode = Model.Spec.Mode;
+        var text = Loc.Instance.S;
         string sub = snap.Phase switch
         {
-            TimerPhase.Idle => "待機",
-            TimerPhase.Counting => mode switch { TimerMode.CountDown => "残り", TimerMode.SpawnWindow => "湧きまで", _ => "経過" },
-            TimerPhase.PreAlert => mode switch { TimerMode.CountDown => "まもなく", TimerMode.SpawnWindow => "まもなく湧き", _ => "まもなく" },
-            TimerPhase.WindowOpen => "湧き中 残り",
-            TimerPhase.Overdue => mode switch { TimerMode.CountDown => "超過", TimerMode.SpawnWindow => "湧き幅終了", _ => "到達" },
+            TimerPhase.Idle => text.PhaseIdle,
+            TimerPhase.Counting => mode switch { TimerMode.CountDown => text.PhaseRemaining, TimerMode.SpawnWindow => text.PhaseUntilSpawn, _ => text.PhaseElapsed },
+            TimerPhase.PreAlert => mode == TimerMode.SpawnWindow ? text.PhaseSpawnSoon : text.PhaseSoon,
+            TimerPhase.WindowOpen => text.PhaseSpawning,
+            TimerPhase.Overdue => mode switch { TimerMode.CountDown => text.PhaseOverdue, TimerMode.SpawnWindow => text.PhaseSpawnEnded, _ => text.PhaseReached },
             _ => "",
         };
-        if (snap.Status == RunStatus.Paused) sub = "一時停止 " + sub;
+        if (snap.Status == RunStatus.Paused) sub = text.Paused(sub);
         if (snap.Cycles > 0) sub += $" ×{snap.Cycles}";
         SubText = sub;
 
@@ -166,6 +169,12 @@ public sealed class ProfileViewModel : INotifyPropertyChanged
         OnPropertyChanged(nameof(Name));
         OnPropertyChanged(nameof(ModeText));
         OnPropertyChanged(nameof(ShowName));
+        Refresh(DateTime.UtcNow);
+    }
+
+    public void RefreshText()
+    {
+        OnPropertyChanged(nameof(ModeText));
         Refresh(DateTime.UtcNow);
     }
 

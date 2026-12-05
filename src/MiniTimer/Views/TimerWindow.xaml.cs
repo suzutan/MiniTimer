@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
+using MiniTimer.Localization;
 using MiniTimer.Services;
 using MiniTimer.ViewModels;
 
@@ -149,27 +150,28 @@ public partial class TimerWindow : Window
             return mi;
         }
         var st = vm.Model.State.Status;
-        Item(st == Core.RunStatus.Running ? "一時停止" : "開始／再開", vm.TogglePause);
-        Item("再スタート（今から）", vm.Restart);
-        Item("リセット", vm.Reset);
+        var s = Loc.Instance.S;
+        Item(st == Core.RunStatus.Running ? s.Pause : s.StartResume, vm.TogglePause);
+        Item(s.RestartNow, vm.Restart);
+        Item(s.Reset, vm.Reset);
         m.Items.Add(new Separator());
-        Item("経過 +1分（押し遅れ補正）", () => vm.Adjust(60));
-        Item("経過 +10秒", () => vm.Adjust(10));
-        Item("経過 −10秒", () => vm.Adjust(-10));
-        Item("経過 −1分", () => vm.Adjust(-60));
+        Item(s.AddMinute, () => vm.Adjust(60));
+        Item(s.AddTenSeconds, () => vm.Adjust(10));
+        Item(s.SubtractTenSeconds, () => vm.Adjust(-10));
+        Item(s.SubtractMinute, () => vm.Adjust(-60));
         m.Items.Add(new Separator());
-        Item("設定...", () => app.EditProfile(vm));
-        Item("複製", () => app.DuplicateProfile(vm));
-        Item("常に最前面", () =>
+        Item(s.SettingsMenu, () => app.EditProfile(vm));
+        Item(s.Duplicate, () => app.DuplicateProfile(vm));
+        Item(s.AlwaysOnTop, () =>
         {
             vm.Model.Window.Topmost = !vm.Model.Window.Topmost;
             ApplySettings();
             app.MarkDirty();
         }, vm.Model.Window.Topmost);
-        Item("ロック（クリック透過）", () => app.SetLocked(vm, true));
-        Item("非表示にする", () => app.SetShown(vm, false));
+        Item(s.LockClickThrough, () => app.SetLocked(vm, true));
+        Item(s.HideMenu, () => app.SetShown(vm, false));
         m.Items.Add(new Separator());
-        Item("管理パネル", app.ShowManager);
-        Item("削除...", () => app.DeleteProfile(vm));
+        Item(s.OpenPanel, app.ShowManager);
+        Item(s.DeleteMenu, () => app.DeleteProfile(vm));
     }
 }

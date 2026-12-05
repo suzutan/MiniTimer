@@ -1,0 +1,137 @@
+namespace MiniTimer.Localization;
+
+public sealed class JaStrings : Strings
+{
+    public override string LanguageName => "日本語";
+    public override string Timer => "タイマー";
+    public override string TimerName(int n) => $"タイマー{n}";
+    public override string CopyOf(string name) => $"{name} のコピー";
+    public override string DeleteConfirm(string name) => $"「{name}」を削除しますか？";
+    public override string SettingsReset(string backupName) => $"設定ファイルを読み込めなかったため初期化しました。\nバックアップ: {backupName}";
+
+    public override string LockedBalloon => "ロックしました（クリック透過）";
+    public override string UnlockedBalloon => "ロックを解除しました";
+    public override string StartKeyInUse(string key) => $"開始キー[{key}]を登録できません（他と重複）。";
+    public override string ResetKeyInUse(string key) => $"リセットキー[{key}]を登録できません（他と重複）。";
+    public override string LockKeyFailed(string key) => $"ロック切替キー[{key}]を登録できません。";
+    public override string PanelKeyFailed(string key) => $"パネル表示キー[{key}]を登録できません。";
+
+    public override string CountDownPreAlert(string left) => $"まもなく時間です（残り {left}）";
+    public override string CountDownEnd => "時間になりました";
+    public override string SpawnPreAlert(string left) => $"まもなく湧き幅に入ります（あと {left}）";
+    public override string SpawnOpen => "湧き幅に入りました";
+    public override string SpawnEnd => "湧き幅が終了しました";
+    public override string CountUpPreAlert(string elapsed) => $"まもなく {elapsed} 経過します";
+    public override string CountUpEnd(string elapsed) => $"{elapsed} 経過しました";
+    public override string AutoRepeatSuffix => "（自動リピート）";
+
+    public override string ShowPanel => "管理パネルを表示";
+    public override string NewTimer => "新しいタイマー";
+    public override string TrayTimerItem(string name, string time) => $"{name}　{time}";
+    public override string TrayUnlockAll => "全てロック解除";
+    public override string TrayLockAll => "全てロック（クリック透過）";
+    public override string BringAllOnScreen => "全ウィンドウを画面内に戻す";
+    public override string Exit => "終了";
+
+    public override string CountDownSummary(string duration) => $"カウントダウン {duration}";
+    public override string SpawnSummary(string min, string max) => $"湧き幅 {min}〜{max}";
+    public override string CountUpAlertSummary(string alertAt) => $"カウントアップ（{alertAt}で通知）";
+    public override string ModeRepeat => "・リピート";
+    public override string ModeStartKey(string key) => $"・開始[{key}]";
+    public override string ModeResetKey(string key) => $"・リセット[{key}]";
+    public override string ModeLocked => "・ロック中";
+
+    public override string PhaseIdle => "待機";
+    public override string PhaseRemaining => "残り";
+    public override string PhaseUntilSpawn => "湧きまで";
+    public override string PhaseElapsed => "経過";
+    public override string PhaseSoon => "まもなく";
+    public override string PhaseSpawnSoon => "まもなく湧き";
+    public override string PhaseSpawning => "湧き中 残り";
+    public override string PhaseOverdue => "超過";
+    public override string PhaseSpawnEnded => "湧き幅終了";
+    public override string PhaseReached => "到達";
+    public override string Paused(string phase) => $"一時停止 {phase}";
+
+    public override string Pause => "一時停止";
+    public override string StartResume => "開始／再開";
+    public override string Restart => "再スタート";
+    public override string RestartNow => "再スタート（今から）";
+    public override string RestartTip => "再スタート（今から計測し直す）";
+    public override string Reset => "リセット";
+    public override string Settings => "設定";
+    public override string SettingsMenu => "設定...";
+    public override string Duplicate => "複製";
+    public override string Delete => "削除";
+    public override string DeleteMenu => "削除...";
+    public override string HideTip => "非表示（管理パネルのチェック／トレイから再表示）";
+    public override string HideMenu => "非表示にする";
+    public override string OpenPanel => "管理パネル";
+    public override string AddMinute => "経過 +1分（押し遅れ補正）";
+    public override string AddTenSeconds => "経過 +10秒";
+    public override string SubtractTenSeconds => "経過 −10秒";
+    public override string SubtractMinute => "経過 −1分";
+
+    public override string NewTimerButton => "＋ 新しいタイマー";
+    public override string HidePanelTip => "パネルを隠す（トレイアイコンから再表示）";
+    public override string LockKey => "ロック切替キー";
+    public override string PanelKey => "パネル表示キー";
+    public override string HotkeyBoxTip => "クリックしてキーを押す（Backspaceで解除）";
+    public override string AutoStart => "Windows起動時に起動";
+    public override string UnlockAll => "全ロック解除";
+    public override string LockAll => "全ロック";
+    public override string ShowWindowTip => "ウィンドウを表示";
+    public override string RenameTip => "ダブルクリックで名前を編集";
+
+    public override string TimerSettings => "タイマー設定";
+    public override string Cancel => "キャンセル";
+    public override string Save => "保存";
+    public override string Name => "名前";
+    public override string Behavior => "動作";
+    public override string CountDown => "カウントダウン";
+    public override string SpawnWindowMode => "湧き幅（最小〜最大）";
+    public override string CountUp => "カウントアップ";
+    public override string TimeInputHint => "時間の入力: 「90」=90分、「1:30」=1分30秒、「1:30:00」=1時間30分、「45s」「2h」も可";
+    public override string Duration => "時間";
+    public override string SpawnWindow => "湧き幅";
+    public override string SpawnMin => "湧き幅（最小）";
+    public override string SpawnMax => "湧き幅（最大）";
+    public override string MinTip => "最小（これより前には湧かない）";
+    public override string MaxTip => "最大（これまでには湧く）";
+    public override string RangeSeparator => "〜";
+    public override string CountUpAlert => "通知する経過";
+    public override string CountUpAlertTip => "空欄なら通知なし";
+    public override string CountUpAlertHint => "（空欄=通知なし）";
+    public override string PreAlert => "事前通知";
+    public override string PreAlertHintCountDown => "終了前に知らせる（空欄=なし）";
+    public override string PreAlertHintSpawn => "湧き幅に入る前に知らせる（空欄=なし）";
+    public override string PreAlertHintCountUp => "通知する経過の前に知らせる（空欄=なし）";
+    public override string AutoRepeat => "自動リピート（終わったら自動で次の周期を開始）";
+    public override string Alerts => "通知";
+    public override string Flash => "点滅";
+    public override string Sound => "サウンド";
+    public override string WindowsNotification => "Windows通知";
+    public override string EndSound => "終了時の音";
+    public override string PreAlertSound => "事前通知の音";
+    public override string SoundPathTip => "wav / mp3。空欄ならシステム音";
+    public override string Browse => "参照";
+    public override string AudioFiles => "音声ファイル";
+    public override string AllFiles => "すべて";
+    public override string Volume => "音量";
+    public override string Hotkeys => "ホットキー（ゲーム中でも有効）";
+    public override string StartRestart => "開始/再スタート";
+    public override string HotkeyHint => "欄をクリックしてキーを押す / BSで解除";
+    public override string Display => "表示";
+    public override string AlwaysOnTop => "常に最前面";
+    public override string ShowName => "名前を表示";
+    public override string LockClickThrough => "ロック（クリック透過）";
+    public override string BackgroundColor => "背景色";
+    public override string TextColor => "文字色";
+    public override string BackgroundOpacity => "背景の濃さ";
+    public override string WindowOpacity => "全体の不透明度";
+    public override string ControlsHint => "操作: クリック=開始／再開、ダブルクリック=再スタート、ドラッグ=移動、端をドラッグ=サイズ変更、右クリック=メニュー";
+    public override string InvalidFormat(string field) => $"{field}の形式が正しくありません";
+    public override string NameRequired => "名前を入力してください";
+    public override string DurationTooShort => "時間は1秒以上にしてください";
+    public override string SpawnRangeInvalid => "湧き幅は 最小 ≦ 最大（最大は1秒以上）にしてください";
+}

@@ -2,6 +2,7 @@ using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Linq;
+using MiniTimer.Localization;
 using WinForms = System.Windows.Forms;
 
 namespace MiniTimer.Services;
@@ -34,13 +35,14 @@ public sealed class TrayService : IDisposable
 
     void BuildMenu()
     {
+        var s = Loc.Instance.S;
         menu.Items.Clear();
-        menu.Items.Add("管理パネルを表示", null, (_, _) => app.ShowManager());
-        menu.Items.Add("新しいタイマー", null, (_, _) => app.CreateProfile());
+        menu.Items.Add(s.ShowPanel, null, (_, _) => app.ShowManager());
+        menu.Items.Add(s.NewTimer, null, (_, _) => app.CreateProfile());
         menu.Items.Add(new WinForms.ToolStripSeparator());
         foreach (var vm in app.Profiles.ToList())
         {
-            var item = new WinForms.ToolStripMenuItem($"{vm.Name}　{vm.DisplayText}")
+            var item = new WinForms.ToolStripMenuItem(s.TrayTimerItem(vm.Name, vm.DisplayText))
             {
                 Checked = vm.IsShown,
                 CheckOnClick = false,
@@ -50,10 +52,10 @@ public sealed class TrayService : IDisposable
         }
         if (app.Profiles.Count > 0) menu.Items.Add(new WinForms.ToolStripSeparator());
         bool anyLocked = app.Profiles.Any(p => p.IsShown && p.Model.Window.Locked);
-        menu.Items.Add(anyLocked ? "全てロック解除" : "全てロック（クリック透過）", null, (_, _) => app.ToggleLockAll());
-        menu.Items.Add("全ウィンドウを画面内に戻す", null, (_, _) => app.BringAllOnScreen());
+        menu.Items.Add(anyLocked ? s.TrayUnlockAll : s.TrayLockAll, null, (_, _) => app.ToggleLockAll());
+        menu.Items.Add(s.BringAllOnScreen, null, (_, _) => app.BringAllOnScreen());
         menu.Items.Add(new WinForms.ToolStripSeparator());
-        menu.Items.Add("終了", null, (_, _) => app.ExitApp());
+        menu.Items.Add(s.Exit, null, (_, _) => app.ExitApp());
     }
 
     public void ShowBalloon(string title, string text)

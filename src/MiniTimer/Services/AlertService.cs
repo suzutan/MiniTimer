@@ -4,6 +4,7 @@ using System.IO;
 using System.Media;
 using System.Windows.Media;
 using MiniTimer.Core;
+using MiniTimer.Localization;
 using MiniTimer.Models;
 
 namespace MiniTimer.Services;
@@ -19,24 +20,24 @@ public sealed class AlertService
         if (p.Alert.Sound)
             PlaySound(ev == TimerEvent.PreAlert ? p.Alert.PreSoundPath : p.Alert.SoundPath, p.Alert.Volume, ev);
         if (p.Alert.Toast)
-            Tray?.ShowBalloon(p.Name, Message(p, ev));
+            Tray?.ShowBalloon(p.Name, Message(Loc.Instance.S, p, ev));
     }
 
-    static string Message(Profile p, TimerEvent ev)
+    public static string Message(Strings text, Profile p, TimerEvent ev)
     {
         var s = p.Spec;
         string pre = TimerEngine.Format(s.PreAlertSec);
         string msg = (s.Mode, ev) switch
         {
-            (TimerMode.CountDown, TimerEvent.PreAlert) => $"まもなく時間です（残り {pre}）",
-            (TimerMode.CountDown, _) => "時間になりました",
-            (TimerMode.SpawnWindow, TimerEvent.PreAlert) => $"まもなく湧き幅に入ります（あと {pre}）",
-            (TimerMode.SpawnWindow, TimerEvent.WindowOpen) => "湧き幅に入りました",
-            (TimerMode.SpawnWindow, _) => "湧き幅が終了しました",
-            (TimerMode.CountUp, TimerEvent.PreAlert) => $"まもなく {TimerEngine.Format(s.CountUpAlertSec)} 経過します",
-            _ => $"{TimerEngine.Format(s.CountUpAlertSec)} 経過しました",
+            (TimerMode.CountDown, TimerEvent.PreAlert) => text.CountDownPreAlert(pre),
+            (TimerMode.CountDown, _) => text.CountDownEnd,
+            (TimerMode.SpawnWindow, TimerEvent.PreAlert) => text.SpawnPreAlert(pre),
+            (TimerMode.SpawnWindow, TimerEvent.WindowOpen) => text.SpawnOpen,
+            (TimerMode.SpawnWindow, _) => text.SpawnEnd,
+            (TimerMode.CountUp, TimerEvent.PreAlert) => text.CountUpPreAlert(TimerEngine.Format(s.CountUpAlertSec)),
+            _ => text.CountUpEnd(TimerEngine.Format(s.CountUpAlertSec)),
         };
-        if (ev == TimerEvent.End && s.AutoRepeat) msg += "（自動リピート）";
+        if (ev == TimerEvent.End && s.AutoRepeat) msg += text.AutoRepeatSuffix;
         return msg;
     }
 

@@ -6,6 +6,7 @@ using System.Threading;
 using System.Windows;
 using System.Windows.Threading;
 using MiniTimer.Core;
+using MiniTimer.Localization;
 using MiniTimer.Models;
 using MiniTimer.Services;
 using MiniTimer.ViewModels;
@@ -63,10 +64,11 @@ public partial class App : Application
         };
         AppDomain.CurrentDomain.UnhandledException += (_, ex) => Log.Write("fatal: " + ex.ExceptionObject);
 
-        Settings = Store.Load(out var note);
+        Settings = Store.Load(out var backupName);
+        Loc.Instance.Set(Settings.Language);
         if (Settings.Profiles.Count == 0)
         {
-            Settings.Profiles.Add(NewProfile("タイマー1"));
+            Settings.Profiles.Add(NewProfile(Loc.Instance.S.TimerName(1)));
             Settings.ManagerVisible = true;
         }
 
@@ -99,7 +101,7 @@ public partial class App : Application
         saveTimer.Start();
 
         if (Settings.ManagerVisible || !Profiles.Any(v => v.Model.Window.Visible)) ShowManager();
-        if (note != null) tray.ShowBalloon("MiniTimer", note);
+        if (backupName != null) tray.ShowBalloon("MiniTimer", Loc.Instance.S.SettingsReset(backupName));
     }
 
     protected override void OnExit(ExitEventArgs e)
@@ -194,13 +196,21 @@ public partial class App : Application
         else ShowManager();
     }
 
+    public void SetLanguage(Language language)
+    {
+        if (Settings.Language == language) return;
+        Settings.Language = language;
+        Loc.Instance.Set(language);
+        foreach (var vm in Profiles) vm.RefreshText();
+        RegisterHotkeys();
+        MarkDirty();
+    }
+
     // ---- プロファイル操作 ----
     public void CreateProfile()
     {
         if (editing) return;
-        int n = 1;
-        while (Profiles.Any(p => p.Name == $"タイマー{n}")) n++;
-        var p = NewProfile($"タイマー{n}");
+        var p = NewProfile(Loc.Instance.S.NextTimerName(Profiles.Select(v => v.Name)));
         var wa = SystemParameters.WorkArea;
         int i = Profiles.Count % 10;
         p.Window.Left = wa.Left + 80 + i * 24;
@@ -213,7 +223,7 @@ public partial class App : Application
         if (editing) return;
         var p = JsonSerializer.Deserialize<Profile>(JsonSerializer.Serialize(src.Model, SettingsStore.Json), SettingsStore.Json)!;
         p.Id = Guid.NewGuid();
-        p.Name = src.Model.Name + " のコピー";
+        p.Name = Loc.Instance.S.CopyOf(src.Model.Name);
         p.State = new TimerState();
         p.HotkeyStart = "";
         p.HotkeyReset = "";
@@ -237,7 +247,7 @@ public partial class App : Application
     public void DeleteProfile(ProfileViewModel vm)
     {
         if (editing) return;
-        var r = MessageBox.Show($"「{vm.Name}」を削除しますか？", "MiniTimer", MessageBoxButton.OKCancel, MessageBoxImage.Question);
+        var r = MessageBox.Show(Loc.Instance.S.DeleteConfirm(vm.Name), "MiniTimer", MessageBoxButton.OKCancel, MessageBoxImage.Question);
         if (r != MessageBoxResult.OK) return;
         vm.Model.Window.Visible = false;
         vm.Window?.Close();
@@ -284,7 +294,7 @@ public partial class App : Application
         var shown = Profiles.Where(p => p.IsShown).ToList();
         bool anyLocked = shown.Any(p => p.Model.Window.Locked);
         foreach (var vm in shown) SetLocked(vm, !anyLocked);
-        tray?.ShowBalloon("MiniTimer", anyLocked ? "ロックを解除しました" : "ロックしました（クリック透過）");
+        tray?.ShowBalloon("MiniTimer", anyLocked ? Loc.Instance.S.UnlockedBalloon : Loc.Instance.S.LockedBalloon);
     }
 
     public void UnlockAll()
@@ -328,21 +338,22 @@ public partial class App : Application
     {
         if (hotkeys == null || editing || hotkeySuspend > 0) return;
         hotkeys.UnregisterAll();
+        var s = Loc.Instance.S;
         foreach (var vm in Profiles)
         {
             string err = "";
             var target = vm;
             if (!string.IsNullOrWhiteSpace(vm.Model.HotkeyStart) && !hotkeys.Register(vm.Model.HotkeyStart, () => target.StartOrRestart()))
-                err += $"開始キー[{vm.Model.HotkeyStart}]を登録できません（他と重複）。";
+                err += s.StartKeyInUse(vm.Model.HotkeyStart);
             if (!string.IsNullOrWhiteSpace(vm.Model.HotkeyReset) && !hotkeys.Register(vm.Model.HotkeyReset, () => target.Reset()))
-                err += $"リセットキー[{vm.Model.HotkeyReset}]を登録できません（他と重複）。";
+                err += s.ResetKeyInUse(vm.Model.HotkeyReset);
             vm.HotkeyError = err;
         }
         string g = "";
         if (!string.IsNullOrWhiteSpace(Settings.LockToggleHotkey) && !hotkeys.Register(Settings.LockToggleHotkey, ToggleLockAll))
-            g += $"ロック切替キー[{Settings.LockToggleHotkey}]を登録できません。";
+            g += s.LockKeyFailed(Settings.LockToggleHotkey);
         if (!string.IsNullOrWhiteSpace(Settings.ManagerHotkey) && !hotkeys.Register(Settings.ManagerHotkey, ToggleManager))
-            g += $"パネル表示キー[{Settings.ManagerHotkey}]を登録できません。";
+            g += s.PanelKeyFailed(Settings.ManagerHotkey);
         GlobalHotkeyError = g;
         HotkeysChanged?.Invoke();
     }

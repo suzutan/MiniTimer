@@ -1,46 +1,51 @@
 # MiniTimer
 
-画面の隅に小さなタイマーを複数並べて表示する、Windows向けの常駐タイマー。カウントダウン、カウントアップ、湧き幅（最小〜最大）の3モードを持ち、グローバルホットキーで操作できる。
+English | [日本語](README.ja.md)
 
-## 機能
+MiniTimer is a Windows timer that stays in the system tray and shows several small timers side by side in a corner of the screen. It has three modes: countdown, count up, and spawn window. You can control it with global hotkeys.
 
-- タイマーごとに独立した小窓を表示し、位置、サイズ、配色、透明度を個別に設定
-- 3つの計測モード
-  - カウントダウン: 指定時間から0まで
-  - カウントアップ: 0から経過時間を表示し、指定時間で通知
-  - 湧き幅: 最小時間で通知し、最大時間まで残りを表示
-- 事前通知と自動リピート
-- 通知方法として点滅、サウンド（任意の音声ファイルを指定可）、Windows通知を選択
-- グローバルホットキーで開始、リセット、全窓のロック切替（既定は`Ctrl+Alt+L`）
-- ロック中の窓はクリックを透過し、ゲームや作業画面の上に重ねて表示
-- タスクトレイから管理パネルの表示、各窓の表示切替、ロック解除
-- 計測中に終了しても、再起動後に経過時間を引き継ぐ
-- Windows起動時の自動起動
+## Features
 
-UIは日本語のみ。
+- Each timer has its own small window, with its own position, size, colors, and opacity.
+- Three timing modes:
+  - Countdown: counts down from the set time to zero.
+  - Count up: shows the time elapsed from zero and alerts at the set time.
+  - Spawn window: alerts at the minimum time and shows the time left until the maximum time.
+- Pre-alerts and auto repeat.
+- Alerts by flash, sound, and Windows notification. Sound can play any audio file you choose.
+- Global hotkeys start and reset a timer and toggle the lock on all windows. The lock hotkey is `Ctrl+Alt+L` by default.
+- A locked window lets clicks pass through, so it can sit on top of a game or other work.
+- The tray icon opens the manager panel, shows or hides each window, and unlocks windows.
+- If you quit while a timer runs, the timer keeps its elapsed time when MiniTimer starts again.
+- MiniTimer can start with Windows.
+- English and Japanese UI.
 
-## 動作環境
+## Language
 
-- Windows 10 / 11（x64）
+The UI is in English by default. To switch to Japanese, click **English ▾** at the bottom of the manager panel and select **日本語**. Open windows change at once, and MiniTimer saves the choice in the settings file. Saved timer names do not change.
 
-## ビルド
+## Requirements
 
-.NET 11 SDKが必要。
+- Windows 10 or 11 (x64)
+
+## Build
+
+Install the .NET 11 SDK. To build and run the tests, run:
 
 ```powershell
 dotnet test MiniTimer.slnx
 ```
 
-.NETランタイムなしで動く単一exeを作るには`publish.ps1`を実行する。`dist\MiniTimer.exe`が出力される。
+To build a single exe that runs without the .NET runtime, run `publish.ps1`. It writes `dist\MiniTimer.exe`.
 
 ```powershell
 ./publish.ps1
 ```
 
-## 設定ファイル
+## Settings file
 
-設定は`MiniTimer.settings.json`に保存する。保存先はexeと同じフォルダで、書き込めない場合は`%LOCALAPPDATA%\MiniTimer\settings.json`を使う。
+MiniTimer saves its settings to `MiniTimer.settings.json` in the folder that holds the exe. If that folder is not writable, MiniTimer uses `%LOCALAPPDATA%\MiniTimer\settings.json`.
 
-## ライセンス
+## License
 
 [MIT](LICENSE)

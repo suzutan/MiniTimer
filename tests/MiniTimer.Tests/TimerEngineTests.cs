@@ -345,4 +345,38 @@ public class SettingsStoreTests
         }
         finally { Directory.Delete(dir, true); }
     }
+
+    [Theory]
+    [InlineData("""{ "Profiles": [] }""")]
+    [InlineData("""{ "Language": 7, "Profiles": [] }""")]
+    public void Missing_or_unknown_language_loads_as_English(string json)
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "minitimer_test_" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        try
+        {
+            var path = Path.Combine(dir, "settings.json");
+            File.WriteAllText(path, json);
+            var s = new SettingsStore(path).Load(out var note);
+            Assert.Null(note);
+            Assert.Equal(Language.En, s.Language);
+        }
+        finally { Directory.Delete(dir, true); }
+    }
+
+    [Fact]
+    public void Japanese_language_survives_save_and_load()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "minitimer_test_" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var path = Path.Combine(dir, "settings.json");
+            var store = new SettingsStore(path);
+            store.Save(new AppSettings { Language = Language.Ja });
+
+            Assert.Contains("\"Language\": \"Ja\"", File.ReadAllText(path));
+            Assert.Equal(Language.Ja, store.Load(out _).Language);
+        }
+        finally { if (Directory.Exists(dir)) Directory.Delete(dir, true); }
+    }
 }

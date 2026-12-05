@@ -5,6 +5,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using Microsoft.Win32;
 using MiniTimer.Core;
+using MiniTimer.Localization;
 using MiniTimer.Models;
 using MiniTimer.Services;
 using MiniTimer.ViewModels;
@@ -104,11 +105,12 @@ public partial class ProfileEditorWindow : Window
         DurationRow.Visibility = m == TimerMode.CountDown ? Visibility.Visible : Visibility.Collapsed;
         SpawnRow.Visibility = m == TimerMode.SpawnWindow ? Visibility.Visible : Visibility.Collapsed;
         CountUpRow.Visibility = m == TimerMode.CountUp ? Visibility.Visible : Visibility.Collapsed;
+        var text = Loc.Instance.S;
         PreAlertHint.Text = m switch
         {
-            TimerMode.SpawnWindow => "湧き幅に入る前に知らせる（空欄=なし）",
-            TimerMode.CountUp => "通知する経過の前に知らせる（空欄=なし）",
-            _ => "終了前に知らせる（空欄=なし）",
+            TimerMode.SpawnWindow => text.PreAlertHintSpawn,
+            TimerMode.CountUp => text.PreAlertHintCountUp,
+            _ => text.PreAlertHintCountDown,
         };
     }
 
@@ -121,7 +123,8 @@ public partial class ProfileEditorWindow : Window
 
     static string? PickSound()
     {
-        var dlg = new OpenFileDialog { Filter = "音声ファイル (*.wav;*.mp3;*.wma)|*.wav;*.mp3;*.wma|すべて (*.*)|*.*" };
+        var text = Loc.Instance.S;
+        var dlg = new OpenFileDialog { Filter = $"{text.AudioFiles} (*.wav;*.mp3;*.wma)|*.wav;*.mp3;*.wma|{text.AllFiles} (*.*)|*.*" };
         return dlg.ShowDialog() == true ? dlg.FileName : null;
     }
 
@@ -137,7 +140,7 @@ public partial class ProfileEditorWindow : Window
         sec = 0;
         if (allowEmpty && string.IsNullOrWhiteSpace(box.Text)) return true;
         if (TimeText.TryParse(box.Text, out sec)) return true;
-        ErrorText.Text = $"{label}の形式が正しくありません";
+        ErrorText.Text = Loc.Instance.S.InvalidFormat(label);
         box.Focus();
         return false;
     }
@@ -145,28 +148,29 @@ public partial class ProfileEditorWindow : Window
     void Save_Click(object sender, RoutedEventArgs e)
     {
         ErrorText.Text = "";
+        var text = Loc.Instance.S;
         var name = NameBox.Text.Trim();
-        if (name.Length == 0) { ErrorText.Text = "名前を入力してください"; NameBox.Focus(); return; }
+        if (name.Length == 0) { ErrorText.Text = text.NameRequired; NameBox.Focus(); return; }
 
         var mode = SelectedMode;
         var s = profile.Spec;
         int dur = s.DurationSec, min = s.MinSec, max = s.MaxSec, cu = s.CountUpAlertSec;
         if (mode == TimerMode.CountDown)
         {
-            if (!ParseTime(DurationBox, "時間", false, out dur)) return;
-            if (dur <= 0) { ErrorText.Text = "時間は1秒以上にしてください"; return; }
+            if (!ParseTime(DurationBox, text.Duration, false, out dur)) return;
+            if (dur <= 0) { ErrorText.Text = text.DurationTooShort; return; }
         }
         else if (mode == TimerMode.SpawnWindow)
         {
-            if (!ParseTime(MinBox, "湧き幅（最小）", false, out min)) return;
-            if (!ParseTime(MaxBox, "湧き幅（最大）", false, out max)) return;
-            if (max <= 0 || max < min) { ErrorText.Text = "湧き幅は 最小 ≦ 最大（最大は1秒以上）にしてください"; return; }
+            if (!ParseTime(MinBox, text.SpawnMin, false, out min)) return;
+            if (!ParseTime(MaxBox, text.SpawnMax, false, out max)) return;
+            if (max <= 0 || max < min) { ErrorText.Text = text.SpawnRangeInvalid; return; }
         }
         else
         {
-            if (!ParseTime(CountUpAlertBox, "通知する経過", true, out cu)) return;
+            if (!ParseTime(CountUpAlertBox, text.CountUpAlert, true, out cu)) return;
         }
-        if (!ParseTime(PreAlertBox, "事前通知", true, out var pre)) return;
+        if (!ParseTime(PreAlertBox, text.PreAlert, true, out var pre)) return;
 
         bool modeChanged = s.Mode != mode;
         s.Mode = mode;

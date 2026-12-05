@@ -1,0 +1,137 @@
+namespace MiniTimer.Localization;
+
+public sealed class EnStrings : Strings
+{
+    public override string LanguageName => "English";
+    public override string Timer => "Timer";
+    public override string TimerName(int n) => $"Timer {n}";
+    public override string CopyOf(string name) => $"{name} (copy)";
+    public override string DeleteConfirm(string name) => $"Delete \"{name}\"?";
+    public override string SettingsReset(string backupName) => $"Couldn't read the settings file, so the settings were reset.\nBackup: {backupName}";
+
+    public override string LockedBalloon => "Locked (click-through)";
+    public override string UnlockedBalloon => "Unlocked";
+    public override string StartKeyInUse(string key) => $"Can't register start key [{key}] (already in use). ";
+    public override string ResetKeyInUse(string key) => $"Can't register reset key [{key}] (already in use). ";
+    public override string LockKeyFailed(string key) => $"Can't register lock key [{key}]. ";
+    public override string PanelKeyFailed(string key) => $"Can't register panel key [{key}]. ";
+
+    public override string CountDownPreAlert(string left) => $"Almost time ({left} left)";
+    public override string CountDownEnd => "Time's up";
+    public override string SpawnPreAlert(string left) => $"Spawn window opens in {left}";
+    public override string SpawnOpen => "Spawn window is open";
+    public override string SpawnEnd => "Spawn window has ended";
+    public override string CountUpPreAlert(string elapsed) => $"Almost {elapsed} elapsed";
+    public override string CountUpEnd(string elapsed) => $"{elapsed} elapsed";
+    public override string AutoRepeatSuffix => " (auto repeat)";
+
+    public override string ShowPanel => "Show panel";
+    public override string NewTimer => "New timer";
+    public override string TrayTimerItem(string name, string time) => $"{name}  {time}";
+    public override string TrayUnlockAll => "Unlock all";
+    public override string TrayLockAll => "Lock all (click-through)";
+    public override string BringAllOnScreen => "Move all windows on screen";
+    public override string Exit => "Exit";
+
+    public override string CountDownSummary(string duration) => $"Countdown {duration}";
+    public override string SpawnSummary(string min, string max) => $"Spawn window {min}–{max}";
+    public override string CountUpAlertSummary(string alertAt) => $"Count up (alert at {alertAt})";
+    public override string ModeRepeat => " · repeat";
+    public override string ModeStartKey(string key) => $" · start [{key}]";
+    public override string ModeResetKey(string key) => $" · reset [{key}]";
+    public override string ModeLocked => " · locked";
+
+    public override string PhaseIdle => "Ready";
+    public override string PhaseRemaining => "Left";
+    public override string PhaseUntilSpawn => "Until spawn";
+    public override string PhaseElapsed => "Elapsed";
+    public override string PhaseSoon => "Soon";
+    public override string PhaseSpawnSoon => "Spawn soon";
+    public override string PhaseSpawning => "Spawning, left";
+    public override string PhaseOverdue => "Over";
+    public override string PhaseSpawnEnded => "Window ended";
+    public override string PhaseReached => "Reached";
+    public override string Paused(string phase) => $"Paused · {phase}";
+
+    public override string Pause => "Pause";
+    public override string StartResume => "Start/Resume";
+    public override string Restart => "Restart";
+    public override string RestartNow => "Restart (from now)";
+    public override string RestartTip => "Restart (time again from now)";
+    public override string Reset => "Reset";
+    public override string Settings => "Settings";
+    public override string SettingsMenu => "Settings...";
+    public override string Duplicate => "Duplicate";
+    public override string Delete => "Delete";
+    public override string DeleteMenu => "Delete...";
+    public override string HideTip => "Hide (show it again from the panel checkbox or the tray)";
+    public override string HideMenu => "Hide";
+    public override string OpenPanel => "Open panel";
+    public override string AddMinute => "Elapsed +1 min (late start)";
+    public override string AddTenSeconds => "Elapsed +10 s";
+    public override string SubtractTenSeconds => "Elapsed −10 s";
+    public override string SubtractMinute => "Elapsed −1 min";
+
+    public override string NewTimerButton => "+ New timer";
+    public override string HidePanelTip => "Hide panel (reopen it from the tray icon)";
+    public override string LockKey => "Lock key";
+    public override string PanelKey => "Panel key";
+    public override string HotkeyBoxTip => "Click, then press a key (Backspace clears)";
+    public override string AutoStart => "Start with Windows";
+    public override string UnlockAll => "Unlock all";
+    public override string LockAll => "Lock all";
+    public override string ShowWindowTip => "Show window";
+    public override string RenameTip => "Double-click to rename";
+
+    public override string TimerSettings => "Timer settings";
+    public override string Cancel => "Cancel";
+    public override string Save => "Save";
+    public override string Name => "Name";
+    public override string Behavior => "Behavior";
+    public override string CountDown => "Countdown";
+    public override string SpawnWindowMode => "Spawn window (min–max)";
+    public override string CountUp => "Count up";
+    public override string TimeInputHint => "Time format: \"90\" = 90 min, \"1:30\" = 1 min 30 s, \"1:30:00\" = 1 h 30 min. \"45s\" and \"2h\" also work.";
+    public override string Duration => "Duration";
+    public override string SpawnWindow => "Spawn window";
+    public override string SpawnMin => "Spawn window (min)";
+    public override string SpawnMax => "Spawn window (max)";
+    public override string MinTip => "Minimum (never spawns earlier)";
+    public override string MaxTip => "Maximum (always spawns by then)";
+    public override string RangeSeparator => "–";
+    public override string CountUpAlert => "Alert at";
+    public override string CountUpAlertTip => "Leave blank for no alert";
+    public override string CountUpAlertHint => "(blank = no alert)";
+    public override string PreAlert => "Pre-alert";
+    public override string PreAlertHintCountDown => "before the end (blank = none)";
+    public override string PreAlertHintSpawn => "before the window opens (blank = none)";
+    public override string PreAlertHintCountUp => "before the alert time (blank = none)";
+    public override string AutoRepeat => "Auto repeat (start the next cycle when one ends)";
+    public override string Alerts => "Alerts";
+    public override string Flash => "Flash";
+    public override string Sound => "Sound";
+    public override string WindowsNotification => "Windows notification";
+    public override string EndSound => "End sound";
+    public override string PreAlertSound => "Pre-alert sound";
+    public override string SoundPathTip => "wav / mp3. Leave blank for the system sound";
+    public override string Browse => "Browse";
+    public override string AudioFiles => "Audio files";
+    public override string AllFiles => "All files";
+    public override string Volume => "Volume";
+    public override string Hotkeys => "Hotkeys (work in games too)";
+    public override string StartRestart => "Start/Restart";
+    public override string HotkeyHint => "Click, press a key (BS clears)";
+    public override string Display => "Display";
+    public override string AlwaysOnTop => "Always on top";
+    public override string ShowName => "Show name";
+    public override string LockClickThrough => "Lock (click-through)";
+    public override string BackgroundColor => "Background";
+    public override string TextColor => "Text color";
+    public override string BackgroundOpacity => "Bg opacity";
+    public override string WindowOpacity => "Window opacity";
+    public override string ControlsHint => "Controls: click = start/resume, double-click = restart, drag = move, drag an edge = resize, right-click = menu";
+    public override string InvalidFormat(string field) => $"{field}: invalid format";
+    public override string NameRequired => "Enter a name";
+    public override string DurationTooShort => "Duration must be at least 1 second";
+    public override string SpawnRangeInvalid => "Spawn window needs min ≤ max, and max must be at least 1 second";
+}
