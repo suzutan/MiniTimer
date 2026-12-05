@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/MiniTimer/MiniTimer.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/MiniTimer.Tests/MiniTimer.Tests.csproj" />
+  </Folder>
+</Solution>

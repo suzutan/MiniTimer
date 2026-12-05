@@ -1,0 +1,56 @@
+<Window x:Class="MiniTimer.Views.TimerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="MiniTimer"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ResizeMode="CanResize" ShowInTaskbar="False" ShowActivated="False"
+        MinWidth="70" MinHeight="30"
+        FontFamily="Yu Gothic UI, Meiryo UI, Segoe UI">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="0" ResizeBorderThickness="5" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/>
+    </WindowChrome.WindowChrome>
+    <Grid>
+        <Border x:Name="RootBorder" CornerRadius="6" Background="{Binding BackgroundBrush}"
+                BorderBrush="{Binding FrameBrush}" BorderThickness="1">
+            <Grid Margin="7,2,7,3">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <DockPanel Grid.Row="0" LastChildFill="True" Height="16">
+                    <!-- 通常は状態テキスト、ホバー中は同じ位置に操作ボタン（重ならないよう入れ替え） -->
+                    <Grid DockPanel.Dock="Right" Margin="6,0,0,0" VerticalAlignment="Center">
+                        <TextBlock x:Name="SubLabel" Text="{Binding SubText}" Foreground="{Binding ForegroundBrush}"
+                                   Opacity="0.65" FontSize="10" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                        <StackPanel x:Name="HoverButtons" Orientation="Horizontal" HorizontalAlignment="Right"
+                                    VerticalAlignment="Center" Visibility="Collapsed">
+                            <Button Style="{StaticResource MiniButton}" Content="{Binding PlayGlyph}" Foreground="{Binding ForegroundBrush}" ToolTip="{Binding PlayTip}" Click="Play_Click"/>
+                            <Button Style="{StaticResource MiniButton}" Content="↺" Foreground="{Binding ForegroundBrush}" ToolTip="再スタート（今から計測し直す）" Click="Restart_Click"/>
+                            <Button Style="{StaticResource MiniButton}" Content="■" Foreground="{Binding ForegroundBrush}" ToolTip="リセット" Click="Reset_Click"/>
+                            <Button Style="{StaticResource MiniButton}" Content="⚙" Foreground="{Binding ForegroundBrush}" ToolTip="設定" Click="Settings_Click"/>
+                            <Button Style="{StaticResource MiniButton}" Content="–" Foreground="{Binding ForegroundBrush}" ToolTip="非表示（管理パネルのチェック／トレイから再表示）" Click="Hide_Click"/>
+                        </StackPanel>
+                    </Grid>
+                    <TextBlock Text="{Binding Name}" Foreground="{Binding ForegroundBrush}" Opacity="0.85"
+                               FontSize="11" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
+                               Visibility="{Binding ShowName, Converter={StaticResource BoolToVis}}"/>
+                </DockPanel>
+                <Viewbox Grid.Row="1" Stretch="Uniform" StretchDirection="Both">
+                    <TextBlock Text="{Binding DisplayText}" Foreground="{Binding TimeBrush}"
+                               FontFamily="Consolas, Yu Gothic UI" FontWeight="Bold"/>
+                </Viewbox>
+                <Grid Grid.Row="2" Height="2" Margin="0,1,0,0"
+                      Visibility="{Binding ShowProgress, Converter={StaticResource BoolToVis}}">
+                    <Rectangle Fill="{Binding ForegroundBrush}" Opacity="0.15"/>
+                    <Rectangle Fill="{Binding TimeBrush}" Opacity="0.8" HorizontalAlignment="Stretch" RenderTransformOrigin="0,0.5">
+                        <Rectangle.RenderTransform>
+                            <ScaleTransform ScaleX="{Binding Progress}"/>
+                        </Rectangle.RenderTransform>
+                    </Rectangle>
+                </Grid>
+            </Grid>
+        </Border>
+        <Border CornerRadius="6" Background="#FFFF5252" Opacity="{Binding FlashOpacity}" IsHitTestVisible="False"/>
+    </Grid>
+</Window>
