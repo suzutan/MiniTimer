@@ -25,7 +25,7 @@ UIは日本語のみ。
 
 ## ビルド
 
-.NET 9 SDKが必要。
+.NET 11 SDKが必要。
 
 ```powershell
 dotnet test MiniTimer.slnx
