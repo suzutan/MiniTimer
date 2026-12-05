@@ -30,6 +30,20 @@ internal static class Native
     [DllImport("user32.dll")]
     public static extern bool DestroyIcon(IntPtr hIcon);
 
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
+    static extern int GetCurrentPackageFullName(ref uint packageFullNameLength, IntPtr packageFullName);
+
+    const int APPMODEL_ERROR_NO_PACKAGE = 15700;
+
+    /// <summary>MSIXパッケージ（Microsoft Store版）として動いているか。</summary>
+    public static readonly bool IsPackaged = CheckPackaged();
+
+    static bool CheckPackaged()
+    {
+        uint length = 0;
+        return GetCurrentPackageFullName(ref length, IntPtr.Zero) != APPMODEL_ERROR_NO_PACKAGE;
+    }
+
     public static void ChangeExStyle(IntPtr hwnd, int add, int remove)
     {
         if (hwnd == IntPtr.Zero) return;

@@ -47,6 +47,12 @@ dotnet test MiniTimer.slnx
 ./publish.ps1
 ```
 
+Microsoft Store向けのMSIXパッケージを作るには、リリースのバージョンを指定して`publish-msix.ps1`を実行する。Windows SDKが必要で、`dist\MiniTimer.msix`が出力される。Storeが署名するため、パッケージは署名しない。CIはworkflow artifactの`MiniTimer-msix`としてアップロードする。
+
+```powershell
+./publish-msix.ps1 -Version 1.2.3
+```
+
 ## リリース
 
 `main`へのpushでCIが通り、リリース対象のコミットが含まれていれば自動でリリースする。バージョンはSemVerで、前回のタグ以降の[Conventional Commits](https://www.conventionalcommits.org/ja/)のprefixから決める。
@@ -62,7 +68,7 @@ PRはsquash mergeするため、PRタイトルが判定対象のコミットに�
 
 ## 設定ファイル
 
-設定は`MiniTimer.settings.json`に保存する。保存先はexeと同じフォルダで、書き込めない場合は`%LOCALAPPDATA%\MiniTimer\settings.json`を使う。
+設定は`MiniTimer.settings.json`に保存する。保存先はexeと同じフォルダで、書き込めない場合は`%LOCALAPPDATA%\MiniTimer\settings.json`を使う。Microsoft Store版は常に`%LOCALAPPDATA%\MiniTimer\settings.json`を使い、Windowsがパッケージ専用のデータフォルダーに保存する。
 
 ## ライセンス
 

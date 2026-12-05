@@ -82,6 +82,7 @@ public sealed class JaStrings : Strings
     public override string PanelKey => "パネル表示キー";
     public override string HotkeyBoxTip => "クリックしてキーを押す（Backspaceで解除）";
     public override string AutoStart => "Windows起動時に起動";
+    public override string AutoStartBlocked => "Windows側で自動起動がオフになっています。設定 > アプリ > スタートアップ で MiniTimer をオンにしてください。";
     public override string UnlockAll => "全ロック解除";
     public override string LockAll => "全ロック";
     public override string ShowWindowTip => "ウィンドウを表示";

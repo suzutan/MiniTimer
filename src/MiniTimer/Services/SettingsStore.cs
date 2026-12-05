@@ -9,7 +9,7 @@ using MiniTimer.Models;
 
 namespace MiniTimer.Services;
 
-/// <summary>設定の保存先: exeと同じフォルダ（書き込めない場合は %LOCALAPPDATA%\MiniTimer）。</summary>
+/// <summary>設定の保存先: exeと同じフォルダ（書き込めない場合とStore版は %LOCALAPPDATA%\MiniTimer）。</summary>
 public sealed class SettingsStore
 {
     public string FilePath { get; }
@@ -28,7 +28,9 @@ public sealed class SettingsStore
         var exePath = Path.Combine(exeDir, "MiniTimer.settings.json");
         var dataDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MiniTimer");
         var dataPath = Path.Combine(dataDir, "settings.json");
-        if (File.Exists(exePath)) FilePath = exePath;
+        // Store版はインストール先に書き込めない。%LOCALAPPDATA% への書き込みはパッケージ専用の LocalCache へ振り替わる
+        if (Native.IsPackaged) FilePath = dataPath;
+        else if (File.Exists(exePath)) FilePath = exePath;
         else if (File.Exists(dataPath)) FilePath = dataPath;
         else if (IsWritable(exeDir)) FilePath = exePath;
         else FilePath = dataPath;

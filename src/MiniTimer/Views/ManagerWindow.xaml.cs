@@ -39,7 +39,7 @@ public partial class ManagerWindow : Window
         ManagerHotkeyBox.Text = s.ManagerHotkey;
         HotkeyCapture.Attach(LockHotkeyBox, app, v => { app.Settings.LockToggleHotkey = v; app.MarkDirty(); });
         HotkeyCapture.Attach(ManagerHotkeyBox, app, v => { app.Settings.ManagerHotkey = v; app.MarkDirty(); });
-        AutoStartCheck.IsChecked = AutoStart.IsEnabled();
+        Loaded += async (_, _) => ShowAutoStart(await AutoStart.GetAsync());
 
         app.HotkeysChanged += UpdateGlobalError;
         Closed += (_, _) => app.HotkeysChanged -= UpdateGlobalError;
@@ -109,10 +109,16 @@ public partial class ManagerWindow : Window
     }
     void BringOnScreen_Click(object sender, RoutedEventArgs e) => app.BringAllOnScreen();
     void Exit_Click(object sender, RoutedEventArgs e) => app.ExitApp();
-    void AutoStart_Click(object sender, RoutedEventArgs e)
+    async void AutoStart_Click(object sender, RoutedEventArgs e)
     {
-        AutoStart.Set(AutoStartCheck.IsChecked == true);
-        AutoStartCheck.IsChecked = AutoStart.IsEnabled();
+        AutoStartCheck.IsEnabled = false;
+        ShowAutoStart(await AutoStart.SetAsync(AutoStartCheck.IsChecked == true));
+        AutoStartCheck.IsEnabled = true;
+    }
+    void ShowAutoStart(AutoStartState state)
+    {
+        AutoStartCheck.IsChecked = state == AutoStartState.On;
+        AutoStartBlockedText.Visibility = state == AutoStartState.Blocked ? Visibility.Visible : Visibility.Collapsed;
     }
     void Language_Click(object sender, RoutedEventArgs e)
     {

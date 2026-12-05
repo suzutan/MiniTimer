@@ -105,6 +105,7 @@ public abstract class Strings
     public abstract string PanelKey { get; }
     public abstract string HotkeyBoxTip { get; }
     public abstract string AutoStart { get; }
+    public abstract string AutoStartBlocked { get; }
     public abstract string UnlockAll { get; }
     public abstract string LockAll { get; }
     public abstract string ShowWindowTip { get; }

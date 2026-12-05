@@ -82,6 +82,7 @@ public sealed class EnStrings : Strings
     public override string PanelKey => "Panel key";
     public override string HotkeyBoxTip => "Click, then press a key (Backspace clears)";
     public override string AutoStart => "Start with Windows";
+    public override string AutoStartBlocked => "Startup is turned off in Windows. Turn on MiniTimer in Settings > Apps > Startup.";
     public override string UnlockAll => "Unlock all";
     public override string LockAll => "Lock all";
     public override string ShowWindowTip => "Show window";

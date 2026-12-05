@@ -47,6 +47,12 @@ To build a single exe that runs without the .NET runtime, run `publish.ps1`. It 
 ./publish.ps1
 ```
 
+To build the MSIX package for the Microsoft Store, run `publish-msix.ps1` with the release version. It needs the Windows SDK and writes `dist\MiniTimer.msix`. The package is unsigned because the Store signs it. CI uploads it as the `MiniTimer-msix` workflow artifact.
+
+```powershell
+./publish-msix.ps1 -Version 1.2.3
+```
+
 ## Releases
 
 Each push to `main` that passes CI creates a release if it has a releasable commit. The version follows SemVer. The [Conventional Commits](https://www.conventionalcommits.org/) prefixes since the previous tag decide it:
@@ -62,7 +68,7 @@ PRs are squash-merged, so the PR title is the commit that counts.
 
 ## Settings file
 
-MiniTimer saves its settings to `MiniTimer.settings.json` in the folder that holds the exe. If that folder is not writable, MiniTimer uses `%LOCALAPPDATA%\MiniTimer\settings.json`.
+MiniTimer saves its settings to `MiniTimer.settings.json` in the folder that holds the exe. If that folder is not writable, MiniTimer uses `%LOCALAPPDATA%\MiniTimer\settings.json`. The Microsoft Store version always uses `%LOCALAPPDATA%\MiniTimer\settings.json`, which Windows keeps in the package's own data folder.
 
 ## License
 

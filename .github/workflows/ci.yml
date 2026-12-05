@@ -54,6 +54,15 @@ jobs:
           name: MiniTimer
           path: dist/MiniTimer.exe
           if-no-files-found: error
+      - name: Build the MSIX package
+        run: ./publish-msix.ps1 -Version '${{ steps.version.outputs.version }}'
+        shell: pwsh
+      # Unsigned, so it installs only through the Microsoft Store: upload it to Partner Center
+      - uses: actions/upload-artifact@v7
+        with:
+          name: MiniTimer-msix
+          path: dist/MiniTimer.msix
+          if-no-files-found: error
 
   release:
     needs: test
